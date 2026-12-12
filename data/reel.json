@@ -1,54 +1,68 @@
 {
- "topic": "Gemini free image generation for business",
+ "topic": "Nano Banana 3 (Gemini) - official launch Dec 8 2026",
  "music": "music/bg.mp3",
  "scenes": [
   {
    "type": "hook",
    "lines": [
-    "Gemini se",
-    "image banana",
-    "FREE hai"
+    "Google ka",
+    "Nano Banana 3",
+    "aa gaya"
    ],
    "hl": [
-    2
+    1
    ],
-   "dur": 8.68,
-   "cap": "Ruko! Ab image banana free hai",
-   "voice": "रुको! अब जेमिनी से इमेज बनाना फ्री है. और ज़्यादातर बिज़नेस को ये पता ही नहीं.",
+   "dur": 7.46,
+   "cap": "Gemini ka naya image model aa gaya",
+   "voice": "रुको! गूगल का नया इमेज मॉडल, नैनो बनाना थ्री, जेमिनी में आ गया है.",
    "audio": "voice/s0.mp3"
   },
   {
-   "type": "point",
-   "num": 1,
-   "title": "Ad creative",
-   "body": "Product ka poster ya banner. Prompt likho, image ready.",
-   "dur": 7.36,
-   "cap": "Prompt likho, image ready",
-   "voice": "पहला: ऐड क्रिएटिव. प्रोडक्ट का पोस्टर या बैनर, बस प्रॉम्प्ट लिखो और इमेज तैयार.",
+   "type": "media",
+   "src": "media/nb3/asset-01.mp4",
+   "startFrom": 1,
+   "ratio": 1.7778,
+   "title": "Naya gallery + templates",
+   "source": "blog.google",
+   "dur": 8.94,
+   "cap": "Poster, invite, flyer - sab shuru se",
+   "voice": "अब जेमिनी में नई गैलरी और रेडी टेम्पलेट्स हैं. पोस्टर, इनवाइट, फ्लायर, सब आसानी से बनाओ.",
    "audio": "voice/s1.mp3"
   },
   {
    "type": "point",
-   "num": 2,
-   "title": "Social posts",
-   "body": "Designer ka wait kam, ideas zyada. Roz post karo.",
-   "dur": 7.31,
-   "cap": "Roz post karo, bina wait ke",
-   "voice": "दूसरा: सोशल पोस्ट. डिज़ाइनर का इंतज़ार कम, आइडियाज़ ज़्यादा. रोज़ पोस्ट करो.",
+   "num": 1,
+   "title": "Custom styles",
+   "body": "Reference images se apna brand style save karo.",
+   "dur": 8.37,
+   "cap": "Apna brand style save karo",
+   "voice": "पहला: कस्टम स्टाइल. रेफ़रेंस इमेज से अपना ब्रांड स्टाइल सेव करो, हर पोस्ट एक जैसा दिखेगा.",
    "audio": "voice/s2.mp3"
   },
   {
-   "type": "cards",
-   "title": "Growwigo ka 3-step plan",
-   "cards": [
-    "Trend dekho",
-    "Prompt likho",
-    "Post ya reel banao"
-   ],
-   "dur": 7.5,
-   "cap": "Trend dekho, prompt likho, post banao",
-   "voice": "हमारा प्लान सिंपल है. ट्रेंड देखो, प्रॉम्प्ट लिखो, और पोस्ट या रील बना दो.",
+   "type": "media",
+   "src": "media/nb3/asset-02.mp4",
+   "startFrom": 12,
+   "ratio": 1.0,
+   "title": "Sirf ek object edit karo",
+   "source": "blog.google",
+   "dur": 8.97,
+   "cap": "Text, colors aur background par control",
+   "voice": "दूसरा: सिर्फ़ एक ऑब्जेक्ट एडिट करो, बाकी तस्वीर वैसी की वैसी. टेक्स्ट और बैकग्राउंड पर पूरा कंट्रोल.",
    "audio": "voice/s3.mp3"
+  },
+  {
+   "type": "cards",
+   "title": "Growwigo ke liye matlab",
+   "cards": [
+    "Daily social posts",
+    "Brand-consistent ads",
+    "Fast flyers & invites"
+   ],
+   "dur": 7.02,
+   "cap": "Daily posts, ads aur flyers - fast",
+   "voice": "हमारे लिए इसका मतलब: रोज़ के सोशल पोस्ट, ब्रांड के हिसाब के ऐड्स और फटाफट फ्लायर.",
+   "audio": "voice/s4.mp3"
   },
   {
    "type": "cta",
@@ -58,7 +72,7 @@
    "dur": 5.13,
    "cap": "Follow karo @growwigo",
    "voice": "रोज़ ऐसे ही एआई ग्रोथ टिप्स के लिए ग्रोविगो को फॉलो करो.",
-   "audio": "voice/s4.mp3"
+   "audio": "voice/s5.mp3"
   }
  ]
 }

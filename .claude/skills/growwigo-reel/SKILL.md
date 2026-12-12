@@ -11,6 +11,11 @@ Brand: dark #0A0A0A + yellow #FFD500, logo `public/brand/`. Audience default: In
 - Competitors ka pattern dekho (public posts/reels): professorglitch.automation, munnasamjhao, gaurav.shares, aiwithankit, myselfrachit, beyondtahir, ai_ankitarora. Note karo: kaunse topics/hooks repeat ho rahe hain.
 - 5 topics ko score do (1-5): trending-ness, Growwigo relevance, competitor gap, visual banne layak. Top 1 choose karo. `out/DATE/research.md` mein table + reason likho (short).
 
+## Step 1b - Official media (MUST, jab bhi koi naya product/model ho)
+WebSearch (allowed_domains = official site: blog.google, openai.com, anthropic.com, deepmind.google ...) se official launch page dhundo, phir:
+`NODE_PATH=$(npm root -g) node scripts/fetch_media.js <official-url> <slug>`
+-> `public/media/<slug>/` mein screenshots, images, mp4/GIF/PDF + `manifest.json` (title, description, page text). Facts SIRF manifest/page text se lo. Videos ke frames ffmpeg se nikaal ke dekho, best clips chuno, aur `media` scene mein use karo (`src`, `startFrom` sec, `ratio`, `source`). Scene mein "Official demo - <site>" label auto aata hai. Media gitignored hai (copyright) - sirf news/commentary ke liye, source dikhao.
+
 ## Step 2 - Script (`out/DATE/script.md`)
 25-40 sec, 4-6 scenes. Structure:
 1. HOOK (0-3s): pattern interrupt / number / "free" / "ab ye band" - viewer ki problem ya FOMO. Max 8 words.
@@ -21,7 +26,7 @@ Brand: dark #0A0A0A + yellow #FFD500, logo `public/brand/`. Audience default: In
 Tone: Hinglish, "tum", short sentences, koi jargon nahi. Har scene ka `voice` text bolne layak likho.
 
 ## Step 3 - Video
-`data/reel.json` banao (scene types: hook, point, cards, cta - dekho `src/Reel.tsx`). Phir:
+`data/reel.json` banao (scene types: hook (3D logo), point, cards (3D tilt), media (official video in 3D card), cta (3D logo). Transitions (slide/wipe/flip/fade), 3D gold floaters, blur-in text, vignette+grain automatic - dekho `src/Reel.tsx`). Phir:
 ```
 python scripts/voice.py data/reel.json   # voiceover + auto durations (edge-tts)
 npm run render                            # -> out/reel.mp4
@@ -35,6 +40,9 @@ Captions: scene text khud on-screen hota hai (kinetic). Music: `music` field mei
 ## Voice
 `voice` text Devanagari-Hinglish mein likho (English words bhi Devanagari mein, jaise "जेमिनी") taaki Hindi voice sahi bole. `cap` = Roman Hinglish caption (word highlight). Env: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.
 One-shot: `npm run make`. Pending items: `PENDING.md`.
+
+## Post-process (ffmpeg-skill)
+Render ke baad `/ffmpeg-skill` use karo: Instagram Reels export + loudness (-14 LUFS), `check.py` se platform check, `look.py` se contact-sheet preview, `caption.py` se extra subtitles.
 
 ## Rules
 - Fake stats/claims mat likho; sources research.md mein do.

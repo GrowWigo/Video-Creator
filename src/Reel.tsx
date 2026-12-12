@@ -1,16 +1,26 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {C, SANS, SERIF} from './theme';
+import {TransitionSeries, linearTiming} from '@remotion/transitions';
+import {slide} from '@remotion/transitions/slide';
+import {wipe} from '@remotion/transitions/wipe';
+import {flip} from '@remotion/transitions/flip';
+import {fade} from '@remotion/transitions/fade';
+import {OffthreadVideo} from 'remotion';
+import {Floaters, Logo3D} from './three';
 
 export const FPS = 30;
 export type Scene =
   | {type: 'hook'; lines: string[]; hl?: number[]; dur: number; audio?: string}
   | {type: 'point'; num: number; title: string; body: string; dur: number; audio?: string}
   | {type: 'cards'; title: string; cards: string[]; dur: number; audio?: string}
+  | MediaScene
   | {type: 'cta'; title: string; sub: string; handle: string; dur: number; audio?: string};
 export type Cap = {cap?: string};
+export type MediaScene = {type: 'media'; src: string; startFrom?: number; ratio?: number; title: string; source: string; dur: number; audio?: string};
+export const TR = 12;
 export type ReelProps = {topic: string; music?: string; scenes: Scene[]};
-export const totalFrames = (p: ReelProps) => Math.round(p.scenes.reduce((a, s) => a + s.dur, 0) * FPS);
+export const totalFrames = (p: ReelProps) => Math.round(p.scenes.reduce((a, s) => a + s.dur, 0) * FPS) - (p.scenes.length - 1) * TR;
 
 const useIn = (delay = 0, damping = 14) => {
   const f = useCurrentFrame();
@@ -36,7 +46,7 @@ const Word: React.FC<{t: string; i: number; hl?: boolean; size: number}> = ({t, 
   const p = useIn(i * 5);
   return (
     <div style={{overflow: 'hidden', lineHeight: 1.05}}>
-      <div style={{transform: `translateY(${(1 - p) * 110}%) rotate(${(1 - p) * 4}deg)`, opacity: p,
+      <div style={{transform: `translateY(${(1 - p) * 110}%) rotate(${(1 - p) * 4}deg) scale(${1 + (1 - p) * 0.15})`, opacity: p, filter: `blur(${(1 - p) * 14}px)`, textShadow: hl ? 'none' : `0 0 40px ${C.yellow}44`,
         fontFamily: SANS, fontWeight: 900, fontSize: size, letterSpacing: -4, textTransform: 'uppercase',
         color: hl ? C.bg : C.white, background: hl ? C.yellow : 'transparent', padding: hl ? '0 28px' : 0, borderRadius: 18, display: 'inline-block'}}>{t}</div>
     </div>
@@ -45,7 +55,8 @@ const Word: React.FC<{t: string; i: number; hl?: boolean; size: number}> = ({t, 
 
 const Hook: React.FC<Extract<Scene, {type: 'hook'}>> = ({lines, hl = []}) => (
   <AbsoluteFill style={{justifyContent: 'center', alignItems: 'flex-start', padding: '0 70px', gap: 14}}>
-    {lines.map((l, i) => <Word key={i} t={l} i={i} hl={hl.includes(i)} size={110} />)}
+    <div style={{position: 'absolute', top: 120, right: 0}}><Logo3D size={560} /></div>
+    {lines.map((l, i) => <Word key={i} t={l} i={i} hl={hl.includes(i)} size={100} />)}
   </AbsoluteFill>
 );
 
@@ -87,11 +98,29 @@ const Cards: React.FC<Extract<Scene, {type: 'cards'}>> = ({title, cards}) => {
   );
 };
 
+const Media: React.FC<MediaScene> = ({src, startFrom = 0, ratio = 16 / 9, title, source}) => {
+  const f = useCurrentFrame();
+  const p = useIn(0, 18), p2 = useIn(14);
+  const W = 960, H = Math.round(W / ratio);
+  return (
+    <AbsoluteFill style={{perspective: 1800, alignItems: 'center'}}>
+      <div style={{position: 'absolute', top: 150, left: 70, right: 70, fontFamily: SANS, fontWeight: 900, fontSize: 84, lineHeight: 1.05, color: C.white, textTransform: 'uppercase', letterSpacing: -3, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
+      <div style={{position: 'absolute', top: 560, width: W, height: H, borderRadius: 36, overflow: 'hidden', border: `3px solid ${C.yellow}`,
+        boxShadow: `0 60px 120px #000c, 0 0 90px ${C.yellow}44`, transformStyle: 'preserve-3d',
+        transform: `translateZ(${(1 - p) * -600}px) rotateY(${(1 - p) * 35 + Math.sin(f / 45) * 6 - 6}deg) rotateX(${8 + Math.cos(f / 55) * 3}deg) scale(${1 + f * 0.0006})`, opacity: p}}>
+        <OffthreadVideo src={staticFile(src)} startFrom={startFrom * FPS} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        <div style={{position: 'absolute', inset: 0, background: `linear-gradient(115deg, transparent ${(f * 3) % 260 - 60}%, #ffffff22 ${(f * 3) % 260 - 50}%, transparent ${(f * 3) % 260 - 40}%)`}} />
+      </div>
+      <div style={{position: 'absolute', top: 560 + H + 60, background: '#000000AA', border: `2px solid ${C.yellow}66`, color: C.yellow, fontFamily: SANS, fontWeight: 800, fontSize: 34, padding: '14px 34px', borderRadius: 100, opacity: p2}}>● Official demo · {source}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Cta: React.FC<Extract<Scene, {type: 'cta'}>> = ({title, sub, handle}) => {
   const p = useIn(0), p2 = useIn(12), f = useCurrentFrame();
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 70px', textAlign: 'center'}}>
-      <Img src={staticFile('brand/symbol.png')} style={{width: 420, transform: `scale(${p}) rotate(${(1 - p) * 90 + Math.sin(f / 20) * 3}deg)`, filter: `drop-shadow(0 0 70px ${C.yellow}99)`}} />
+      <div style={{transform: `scale(${p})`, marginTop: -120, marginBottom: -140}}><Logo3D size={760} /></div>
       <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 96, color: C.white, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, marginTop: 50, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
       <div style={{fontFamily: SANS, fontSize: 48, color: C.mute, marginTop: 24, opacity: p2}}>{sub}</div>
       <div style={{marginTop: 50, background: C.yellow, color: C.bg, fontFamily: SANS, fontWeight: 900, fontSize: 56, padding: '22px 54px', borderRadius: 100, opacity: p2, transform: `scale(${0.9 + 0.1 * p2})`}}>{handle}</div>
@@ -122,29 +151,47 @@ const Watermark: React.FC = () => (
   <Img src={staticFile('brand/logo-white.png')} style={{position: 'absolute', left: 70, bottom: 150, height: 90, opacity: 0.9}} />
 );
 
+const Fx: React.FC = () => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 55%, #000000cc 100%)'}} />
+    <svg width="100%" height="100%" style={{position: 'absolute', opacity: 0.07, mixBlendMode: 'overlay'}}><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" /></filter><rect width="100%" height="100%" filter="url(#n)" /></svg>
+  </AbsoluteFill>
+);
+
+const PRES = [slide({direction: 'from-right'}), wipe({direction: 'from-bottom'}), flip({direction: 'from-left'}), slide({direction: 'from-bottom'}), fade()];
+
 export const Reel: React.FC<ReelProps> = (props) => {
-  let at = 0;
   const total = totalFrames(props);
+  const {width, height} = useVideoConfig();
   return (
     <AbsoluteFill>
       <Bg />
+      <Floaters w={width} h={height} />
       {props.music && <Audio src={staticFile(props.music)} volume={0.12} />}
-      {props.scenes.map((s, i) => {
-        const from = at, d = Math.round(s.dur * FPS);
-        at += d;
-        const cap = (s as any).cap as string | undefined;
-        return (
-          <Sequence key={i} from={from} durationInFrames={d}>
-            {cap && <Caption text={cap} dur={d} />}
-            {s.audio && <Audio src={staticFile(s.audio)} />}
-            {s.type === 'hook' && <Hook {...s} />}
-            {s.type === 'point' && <Point {...s} />}
-            {s.type === 'cards' && <Cards {...s} />}
-            {s.type === 'cta' && <Cta {...s} />}
-          </Sequence>
-        );
-      })}
+      <TransitionSeries>
+        {props.scenes.flatMap((s, i) => {
+          const d = Math.round(s.dur * FPS);
+          const cap = (s as any).cap as string | undefined;
+          const el = (
+            <TransitionSeries.Sequence key={'s' + i} durationInFrames={d}>
+              <AbsoluteFill>
+                {cap && <Caption text={cap} dur={d} />}
+                {s.audio && <Audio src={staticFile(s.audio)} />}
+                {s.type === 'hook' && <Hook {...s} />}
+                {s.type === 'point' && <Point {...s} />}
+                {s.type === 'cards' && <Cards {...s} />}
+                {s.type === 'media' && <Media {...s} />}
+                {s.type === 'cta' && <Cta {...s} />}
+              </AbsoluteFill>
+            </TransitionSeries.Sequence>
+          );
+          return i < props.scenes.length - 1
+            ? [el, <TransitionSeries.Transition key={'t' + i} presentation={PRES[i % PRES.length]} timing={linearTiming({durationInFrames: TR})} />]
+            : [el];
+        })}
+      </TransitionSeries>
       <Watermark />
+      <Fx />
       <Progress total={total} />
     </AbsoluteFill>
   );
