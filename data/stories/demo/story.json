@@ -1,0 +1,9 @@
+{
+  "title": "Chintu ka Khoya Hua Gubbara", "slug": "demo", "lesson": "Mil-baant kar khelna",
+  "scenes": [
+    {"id":"s01","bg":"garden","chars":["chintu"],"narration":"अरे नहीं! चिंटू का लाल गुब्बारा कहाँ गया?","caption":"गुब्बारा कहाँ गया?","emoji":["🎈"],"sfx":"boing"},
+    {"id":"s02","bg":"garden","chars":["chintu","bunny"],"narration":"बनी बोली, चलो चलो, मिलकर ढूँढते हैं!","caption":"चलो ढूँढें!","emoji":["🔍"],"sfx":"pop"},
+    {"id":"s03","bg":"park","chars":["chintu","bunny","baby"],"narration":"मुन्नी ने कहा, मैंने देखा! वो ऊपर पेड़ पर है!","caption":"पेड़ पर?","emoji":["🌳","🎈"],"sfx":"tada"}
+  ],
+  "shorts": []
+}
