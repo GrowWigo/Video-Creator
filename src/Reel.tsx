@@ -8,6 +8,7 @@ export type Scene =
   | {type: 'point'; num: number; title: string; body: string; dur: number; audio?: string}
   | {type: 'cards'; title: string; cards: string[]; dur: number; audio?: string}
   | {type: 'cta'; title: string; sub: string; handle: string; dur: number; audio?: string};
+export type Cap = {cap?: string};
 export type ReelProps = {topic: string; music?: string; scenes: Scene[]};
 export const totalFrames = (p: ReelProps) => Math.round(p.scenes.reduce((a, s) => a + s.dur, 0) * FPS);
 
@@ -99,6 +100,19 @@ const Cta: React.FC<Extract<Scene, {type: 'cta'}>> = ({title, sub, handle}) => {
   );
 };
 
+const Caption: React.FC<{text: string; dur: number}> = ({text, dur}) => {
+  const f = useCurrentFrame();
+  const w = text.split(' ');
+  const idx = Math.min(w.length - 1, Math.floor((f / (dur - 8)) * w.length));
+  return (
+    <div style={{position: 'absolute', left: 60, right: 60, bottom: 290, textAlign: 'center', fontFamily: SANS, fontWeight: 900, fontSize: 60, lineHeight: 1.25}}>
+      {w.map((x, i) => (
+        <span key={i} style={{display: 'inline-block', margin: '0 8px', padding: '2px 12px', borderRadius: 12, color: i === idx ? C.bg : C.white, background: i === idx ? C.yellow : '#000000AA'}}>{x}</span>
+      ))}
+    </div>
+  );
+};
+
 const Progress: React.FC<{total: number}> = ({total}) => {
   const f = useCurrentFrame();
   return <div style={{position: 'absolute', top: 0, left: 0, height: 10, width: `${(f / total) * 100}%`, background: C.yellow}} />;
@@ -118,8 +132,10 @@ export const Reel: React.FC<ReelProps> = (props) => {
       {props.scenes.map((s, i) => {
         const from = at, d = Math.round(s.dur * FPS);
         at += d;
+        const cap = (s as any).cap as string | undefined;
         return (
           <Sequence key={i} from={from} durationInFrames={d}>
+            {cap && <Caption text={cap} dur={d} />}
             {s.audio && <Audio src={staticFile(s.audio)} />}
             {s.type === 'hook' && <Hook {...s} />}
             {s.type === 'point' && <Point {...s} />}

@@ -1,6 +1,64 @@
-{"topic":"demo","scenes":[
-{"type":"hook","lines":["Gemini ne","image banana","FREE kar diya"],"hl":[2],"dur":3},
-{"type":"point","num":1,"title":"Ad creatives free","body":"Product shoot ka kharcha bachao. Prompt likho, creative ready.","dur":4},
-{"type":"cards","title":"Agencies ye 3 kaam ab AI se karti hain","cards":["Ad creatives in minutes","Reels ka daily content","Trend research on autopilot"],"dur":5},
-{"type":"cta","title":"Follow for daily AI growth tips","sub":"Apne business ko AI se grow karo","handle":"@growwigo","dur":3}
-]}
+{
+ "topic": "Gemini free image generation for business",
+ "music": "music/bg.mp3",
+ "scenes": [
+  {
+   "type": "hook",
+   "lines": [
+    "Gemini se",
+    "image banana",
+    "FREE hai"
+   ],
+   "hl": [
+    2
+   ],
+   "dur": 8.68,
+   "cap": "Ruko! Ab image banana free hai",
+   "voice": "रुको! अब जेमिनी से इमेज बनाना फ्री है. और ज़्यादातर बिज़नेस को ये पता ही नहीं.",
+   "audio": "voice/s0.mp3"
+  },
+  {
+   "type": "point",
+   "num": 1,
+   "title": "Ad creative",
+   "body": "Product ka poster ya banner. Prompt likho, image ready.",
+   "dur": 7.36,
+   "cap": "Prompt likho, image ready",
+   "voice": "पहला: ऐड क्रिएटिव. प्रोडक्ट का पोस्टर या बैनर, बस प्रॉम्प्ट लिखो और इमेज तैयार.",
+   "audio": "voice/s1.mp3"
+  },
+  {
+   "type": "point",
+   "num": 2,
+   "title": "Social posts",
+   "body": "Designer ka wait kam, ideas zyada. Roz post karo.",
+   "dur": 7.31,
+   "cap": "Roz post karo, bina wait ke",
+   "voice": "दूसरा: सोशल पोस्ट. डिज़ाइनर का इंतज़ार कम, आइडियाज़ ज़्यादा. रोज़ पोस्ट करो.",
+   "audio": "voice/s2.mp3"
+  },
+  {
+   "type": "cards",
+   "title": "Growwigo ka 3-step plan",
+   "cards": [
+    "Trend dekho",
+    "Prompt likho",
+    "Post ya reel banao"
+   ],
+   "dur": 7.5,
+   "cap": "Trend dekho, prompt likho, post banao",
+   "voice": "हमारा प्लान सिंपल है. ट्रेंड देखो, प्रॉम्प्ट लिखो, और पोस्ट या रील बना दो.",
+   "audio": "voice/s3.mp3"
+  },
+  {
+   "type": "cta",
+   "title": "Roz ek AI growth tip",
+   "sub": "Follow karo, miss mat karna",
+   "handle": "@growwigo",
+   "dur": 5.13,
+   "cap": "Follow karo @growwigo",
+   "voice": "रोज़ ऐसे ही एआई ग्रोथ टिप्स के लिए ग्रोविगो को फॉलो करो.",
+   "audio": "voice/s4.mp3"
+  }
+ ]
+}

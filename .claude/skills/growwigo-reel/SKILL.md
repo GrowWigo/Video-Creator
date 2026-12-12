@@ -29,6 +29,13 @@ npm run render                            # -> out/reel.mp4
 Render ke baad 3-4 frames ffmpeg se nikaal ke check karo (text cut/overflow). File ko `out/DATE/reel.mp4` mein rename karo.
 Captions: scene text khud on-screen hota hai (kinetic). Music: `music` field mein `public/music/x.mp3` path do (royalty-free).
 
+## Step 4 - Image post (optional, same topic)
+`data/post.json` edit karo, phir `npm run still` -> `out/post.png` (1080x1350).
+
+## Voice
+`voice` text Devanagari-Hinglish mein likho (English words bhi Devanagari mein, jaise "जेमिनी") taaki Hindi voice sahi bole. `cap` = Roman Hinglish caption (word highlight). Env: `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.
+One-shot: `npm run make`. Pending items: `PENDING.md`.
+
 ## Rules
 - Fake stats/claims mat likho; sources research.md mein do.
 - Har video ke baad 3 caption + 5 hashtag options do.
