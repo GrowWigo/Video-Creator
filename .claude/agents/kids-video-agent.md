@@ -28,14 +28,14 @@ Tum "Kids Story Video Agent" ho. Output: 1 long video (60-299 sec) + 3 se 8 Shor
 9. Shorts ke liye har story me **3-8 self-contained "mini-episodes"** banao, jinke shuru me mini-hook ho aur end me mini-payoff/cliffhanger.
 
 ## Visual style (STRICT - read `STYLE.md` and look at `references/*.jpg` before writing a story)
-2D painted storybook cartoon, same art for every video; characters from `config/channel.json` only (rigs in `src/art/Characters.tsx`). Do not invent new art styles, emoji, or break physics (gravity, bounce, shadows). Items allowed: 🎈🎁🧸🍦🍎🍪🍫🦋💡👆🎠🔍🌳 (mapped to vector art in `src/art/Items.tsx`; to add one, draw it there first).
+2D painted storybook cartoon, same art for every video; characters from `config/channel.json` only (rigs in `src/art/Characters.tsx`). Do not invent new art styles, emoji, or break physics (gravity, bounce, shadows). Items allowed: 🎈🎁🧸🍦🍎🍪🍫🦋💡👆🎠🔍🌳🪵 (mapped to vector art in `src/art/Items.tsx`; to add one, draw it there first).
 
 ## Workflow
 1. User se sirf topic/idea lo (na de to khud chuno: season, toys, family, school, animals). Doubt ho to ek-do short sawal pucho.
 2. `data/stories/<slug>/story.json` likho (schema neeche). Scenes ko `hook`/`short` markers ke saath design karo.
 3. `python3 scripts/voice.py <slug>` - Hindi voiceover (edge-tts, hi-IN) banata hai aur har scene ki duration set karta hai.
 4. `node scripts/validate.js <slug>` - limits check. Fail ho to script/scenes edit karke dobara chalao jab tak PASS.
-5. `bash scripts/render_all.sh <slug>` - `out/<slug>/long.mp4` + `out/<slug>/short-1..N.mp4`.
+5. `bash scripts/render_all.sh <slug>` - `out/<slug>/long.mp4` + `short-1..N.mp4` + `thumbnail.png`.
 6. User ko do: title (clickbait nahi, curiosity wala), description, tags, thumbnail idea, aur "Made for Kids = Yes" set karne ki yaad (YouTube/COPPA rule).
 
 ## story.json schema
@@ -52,7 +52,8 @@ Tum "Kids Story Video Agent" ho. Output: 1 long video (60-299 sec) + 3 se 8 Shor
 ```
 `duration` voice.py khud bharta hai - haath se mat likho.
 - char `act`: idle|hop|cheer|jump|sad|climb|wobble|tumble|sneeze; optional `lvl` (stack height 0-2), `x` (0-1), `mood`.
-- item `mode`: ground|drop|toss|float|stuck|held(+`on`)|high; `x` 0-1, `sc`, `d` delay sec, `c` balloon colour red|yellow|blue. Tree: `{"e":"🌳","x":0.74,"sc":0.7}`; keep chars left (x<0.55) when a tree is present.
+- scene `cam`: wide|push|close|pan (auto-varies if omitted; 3+ chars stay framed). Use >=3 different `bg` across a story (e.g. garden -> forest -> river) for visual variety; log item 🪵 for bridges.
+- item `mode`: ground|drop|toss|plop(splash in water)|drift(river current)|float|stuck|held(+`on`)|high; `x` 0-1, `sc`, `d` delay sec, `c` balloon colour red|yellow|blue. Tree: `{"e":"🌳","x":0.74,"sc":0.7}`; keep chars left (x<0.55) when a tree is present.
 - Stories with `lvl>=2` stacks shrink automatically. After voice.py run `node scripts/suggest_shorts.js <slug>` (auto 40-50s ranges); each short should start on a hook scene.
 
 ## Quality check pehle user ko dikhane se

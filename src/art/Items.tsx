@@ -40,8 +40,15 @@ export const Magnifier: React.FC<P> = ({ uid }) => (
 export const QMark: React.FC<P> = ({ uid, t }) => (
   <g><text x={50} y={86} textAnchor="middle" fontSize={96} fontWeight={900} fill="#ff7a00" stroke={OL} strokeWidth={5} paintOrder="stroke" fontFamily="FreeSans,sans-serif">?</text></g>);
 
+export const Log: React.FC<P> = ({ uid }) => (
+  <g><defs><linearGradient id={uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9854f" /><stop offset=".5" stopColor="#8a5a2c" /><stop offset="1" stopColor="#5c3a1c" /></linearGradient></defs>
+  <rect x={14} y={8} width={172} height={34} rx={14} fill={`url(#${uid})`} stroke={OL} strokeWidth={W} />
+  <path d="M40,16 q20,6 40,0 M100,30 q20,6 44,0 M60,36 q12,3 24,0" stroke="#4a2c14" strokeWidth={3} fill="none" strokeLinecap="round" />
+  <ellipse cx={186} cy={25} rx={9} ry={17} fill="#e8c08a" stroke={OL} strokeWidth={W} /><ellipse cx={186} cy={25} rx={4} ry={9} fill="none" stroke="#a9763f" strokeWidth={2} />
+  <ellipse cx={14} cy={25} rx={9} ry={17} fill="#e8c08a" stroke={OL} strokeWidth={W} /></g>);
+
 export const ITEM: Record<string, React.FC<P>> = {
-  "🎈": Balloon, "🎁": Gift, "🧸": Teddy, "🍦": IceCream, "🍎": Apple, "🍪": Cookie, "🍫": Choco, "🦋": Butterfly, "💡": Bulb, "👆": Star, "🎠": Swing, "🔍": Magnifier, "❓": QMark,
+  "🎈": Balloon, "🎁": Gift, "🧸": Teddy, "🍦": IceCream, "🍎": Apple, "🍪": Cookie, "🍫": Choco, "🦋": Butterfly, "💡": Bulb, "👆": Star, "🎠": Swing, "🔍": Magnifier, "❓": QMark, "🪵": Log,
 };
 // item art box: [width, height] of the 100x? viewBox so we can place feet at bottom
-export const ITEM_BOX: Record<string, [number, number, number]> = { "🎈": [100, 140, -6], "🧸": [100, 100, 0], "🎠": [100, 124, 0], "💡": [100, 104, -22] }; // [w,h,minY]
+export const ITEM_BOX: Record<string, [number, number, number]> = { "🎈": [100, 140, -6], "🧸": [100, 100, 0], "🪵": [200, 50, 0], "🎠": [100, 124, 0], "💡": [100, 104, -22] }; // [w,h,minY]

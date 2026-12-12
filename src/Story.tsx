@@ -8,15 +8,15 @@ import { ITEM, ITEM_BOX } from "./art/Items";
 import { Tree } from "./art/Tree";
 
 export type CharRef = string | { id: string; act?: string; lvl?: number; x?: number; mood?: Pose["mood"] };
-export type Item = { e: string; x: number; mode?: "ground" | "drop" | "float" | "stuck" | "held" | "high" | "toss"; sc?: number; on?: string; d?: number; y?: number; c?: string };
-export type Scene = { id: string; bg: string; chars: CharRef[]; narration: string; caption: string; items?: Item[]; sfx?: string; speaker?: string; duration: number };
+export type Item = { e: string; x: number; mode?: "ground" | "drop" | "float" | "stuck" | "held" | "high" | "toss" | "plop" | "drift"; sc?: number; on?: string; d?: number; y?: number; c?: string };
+export type Scene = { id: string; bg: string; chars: CharRef[]; narration: string; caption: string; items?: Item[]; sfx?: string; speaker?: string; duration: number; cam?: "wide" | "push" | "close" | "pan" };
 
 const FONT = '"Noto Sans Devanagari","FreeSans",sans-serif';
 const norm = (c: CharRef) => (typeof c === "string" ? { id: c } : c) as { id: string; act?: string; lvl?: number; x?: number; mood?: Pose["mood"] };
 const MOOD: Record<string, Pose["mood"]> = { cheer: "happy", sad: "sad", climb: "determined", wobble: "worry", tumble: "surprise", sneeze: "sneeze", jump: "determined" };
 const TREE_W = 1.5; // tree width in S units
 
-const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s, slug, vertical }) => {
+export const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean; idx?: number; thumb?: string }> = ({ s, slug, vertical, idx = 0, thumb }) => {
   const f = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = f / fps;
@@ -30,7 +30,7 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
   const hasTree = (s.items ?? []).some((q) => q.e === "🌳");
 
   const actors = chars.map((c, i) => {
-    const lo = hasTree ? 0.16 : 0.22, span = hasTree ? 0.4 : 0.56;
+    const lo = hasTree ? 0.16 : vertical ? 0.27 : 0.22, span = hasTree ? 0.4 : vertical ? 0.46 : 0.56;
     const x = (c.x ?? (n === 1 ? (hasTree ? 0.35 : 0.5) : lo + (span * i) / (n - 1))) * W;
     const lvl = c.lvl ?? 0, base = lvl * STEP;
     let h = base, dx = 0, rot = 0, sx = 1, sy = 1, thud = -1;
@@ -63,16 +63,18 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
 
   const items = (s.items ?? []).map((it, k) => {
     const d0 = it.d ?? 0, ti = Math.max(0, t - d0), size = S * (it.sc ?? 0.7) * (it.e === "🌳" ? TREE_W / 0.7 * 0.7 : 1), x = it.x * W;
-    let h = 0, dx = 0, rot = 0, sc = 1, thud = -1;
+    let h = 0, dx = 0, rot = 0, sc = 1, thud = -1, splashAt = -1;
     const base = it.mode ?? "ground";
     if (base === "drop") { const fl = fall(ti, groundY + size, S, 0.4); h = fl.h; rot = Math.min(1, ti * 2) * 20; thud = d0 + fl.impactT; }
     else if (base === "toss") { const p = toss(ti, S * 1.8, S, 0.35); h = p.h; rot = ti * 260 * Math.max(0, 1 - ti / 1.6); thud = d0 + p.impactT; }
     else if (base === "float") { const p = floatUp(ti, S); h = CH * 0.55 + p.h; dx = p.dx; rot = Math.sin(ti * 2.2) * 8; }
+    else if (base === "plop") { const fl = fall(ti, groundY + size, S, 0); const imp = fl.impactT; h = ti < imp ? fl.h : -S * 0.06 + Math.sin(ti * 4) * 5; dx = ti < imp ? 0 : (ti - imp) * W * 0.05; rot = ti < imp ? ti * 90 : Math.sin(ti * 3) * 6; thud = ti < imp ? d0 + imp : -1; splashAt = d0 + imp; }
+    else if (base === "drift") { dx = ti * W * 0.05; h = -S * 0.06 + Math.sin(ti * 4) * 5; rot = Math.sin(ti * 3) * 6; }
     else if (base === "stuck") { rot = Math.sin(t * 2.4) * 7; }
     else if (base === "held") { const a = pos(it.on ?? chars[0].id); dx = a.x - x + CW * 0.34; h = a.h + CH * 0.5 + Math.sin(t * 3) * 5; rot = Math.sin(t * 2) * 5; }
     else if (base === "high") { sc = spring({ frame: f - d0 * fps, fps, config: { damping: 7 } }); h = (it.y ?? 1.35) * S + CH * 0.3 + Math.sin(t * 3) * 8; }
     else { sc = spring({ frame: f, fps, config: { damping: 9 } }); }
-    return { it, k, size, x: x + dx, h, rot, vis: t >= d0, sc, thud, base };
+    return { it, k, size, x: x + dx, h, rot, vis: t >= d0, sc, thud, base, splashAt, x0: x };
   });
   const tree = items.find((i) => i.it.e === "🌳");
   const treeH = tree ? tree.size * (400 / 300) : 0;
@@ -80,7 +82,8 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
   const sfxList: { name: string; at: number }[] = [];
   if (s.sfx && s.sfx !== "none") sfxList.push({ name: s.sfx, at: 0 });
   actors.forEach((a) => a.thud > 0 && sfxList.push({ name: "thud", at: a.thud }));
-  items.forEach((i) => i.thud > 0 && sfxList.push({ name: "thud", at: i.thud }));
+  items.forEach((i) => i.splashAt > 0 && sfxList.push({ name: "splash", at: i.splashAt }));
+  items.forEach((i) => i.thud > 0 && i.base !== "plop" && sfxList.push({ name: "thud", at: i.thud }));
   if (items.some((i) => i.base === "float")) sfxList.push({ name: "whoosh", at: 0.2 });
   const seen = new Set<string>();
   const sfx = sfxList.filter((q) => { const key = q.name + Math.round(q.at * 5); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
@@ -98,10 +101,22 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
       </div>);
   };
 
+  const splash = items.filter((i) => i.splashAt > 0 && t - i.splashAt >= 0 && t - i.splashAt < 0.9).flatMap((i) => Array.from({ length: 10 }).map((_, q) => {
+    const a = -Math.PI / 2 + (q / 9 - 0.5) * 1.6, v = S * (1.3 + (q % 3) * 0.35), tt = t - i.splashAt;
+    return { x: i.x0 + Math.cos(a) * v * tt, y: groundY - 6 + Math.sin(a) * v * tt + 0.5 * g * tt * tt, o: 1 - tt / 0.9, r: 7 + (q % 3) * 3 };
+  }));
+  // camera: variety keeps kids' attention (wide -> push -> close -> pan)
+  const cams = ["wide", "push", "pan", "close", "push", "wide"] as const;
+  const cam = s.cam ?? (actors.some((a) => a.act === "cheer" || a.act === "tumble") ? "push" : actors.some((a) => a.act === "sad") ? "close" : cams[idx % cams.length]);
+  const sp = pos(speaker), k = t / s.duration, vz = vertical ? 1.25 : 1;
+  const crowd = n >= 3;
+  const focusX = crowd ? W * 0.5 : cam === "pan" ? W * (0.4 + 0.2 * k) : cam === "wide" ? W * 0.5 : cam === "close" ? sp.x : (sp.x + W * 0.5) / 2;
+  const focusY = groundY - CH * (cam === "close" ? 0.65 : 0.4);
+  const camZoom = vz * (cam === "wide" ? 1 + 0.04 * k : crowd ? 1.04 + 0.06 * k : cam === "push" ? 1.05 + 0.2 * k : cam === "close" ? 1.4 + 0.05 * k : 1.18);
   const capBottom = vertical ? H * 0.2 : H * 0.06;
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#8fd3ff" }}>
-      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 70%" }}>
+      <AbsoluteFill style={{ transform: `scale(${camZoom * interpolate(f, [0, 7], [1.05, 1], { extrapolateRight: "clamp" })})`, transformOrigin: `${focusX}px ${focusY}px` }}>
         <Background bg={s.bg} W={W} H={H} groundY={groundY} t={t} S={S} />
         {items.filter((i) => i.vis && i.base !== "held" && i.base !== "high").map((i) => {
           if (i.it.e === "🌳") return (
@@ -119,18 +134,21 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
               <svg width={CW} height={CH} viewBox="0 0 300 420" style={{ overflow: "visible" }}><Ch p={a.pose} uid={a.id + s.id} /></svg>
             </div>);
         })}
-        {actors.filter((a) => !a.lvl).map((a) => {
+        {actors.filter((a) => !a.lvl && (cam === "wide" || idx < 3)).map((a) => {
           const ch = (channel.characters as any)[a.id];
           return <div key={a.id + "n"} style={{ position: "absolute", left: a.bx - 120, width: 240, top: groundY + 26, opacity: a.h > S * 0.4 ? 0 : 1, textAlign: "center", fontFamily: FONT, fontSize: 50, fontWeight: 800, color: "#fff", paintOrder: "stroke fill", WebkitTextStroke: "8px #2b2b4a" }}>{ch.name}</div>;
         })}
         {items.filter((i) => i.vis && (i.base === "held" || i.base === "high")).map((i) => <React.Fragment key={i.k}>{artItem(i, groundY - i.h)}</React.Fragment>)}
+        {splash.map((p, i) => <div key={i} style={{ position: "absolute", left: p.x - p.r, top: p.y - p.r, width: p.r * 2, height: p.r * 2, borderRadius: "50%", background: "radial-gradient(#fff,#8fd8ff)", border: "2px solid #2a8fe0", opacity: p.o }} />)}
         <Foreground bg={s.bg} W={W} H={H} groundY={groundY} t={t} />
       </AbsoluteFill>
-      <Audio src={staticFile(`audio/${slug}/${s.id}.mp3`)} />
-      {sfx.map((q, i) => <Sequence key={i} from={Math.round(q.at * fps)} durationInFrames={fps * 2}><Audio src={staticFile(`sfx/${q.name}.wav`)} volume={0.6} /></Sequence>)}
-      <div style={{ position: "absolute", bottom: capBottom, left: "6%", right: "6%", textAlign: "center", fontFamily: FONT, fontSize: vertical ? 84 : 72, fontWeight: 900, lineHeight: 1.15,
+      <AbsoluteFill style={{ background: "#fff", opacity: interpolate(f, [0, 6], [0.8, 0], { extrapolateRight: "clamp" }), pointerEvents: "none" }} />
+      {thumb && <div style={{ position: "absolute", top: "4%", left: "4%", right: "4%", textAlign: "center", fontFamily: FONT, fontSize: 112, fontWeight: 900, lineHeight: 1.1, color: "#ffe14d", paintOrder: "stroke fill", WebkitTextStroke: "18px #2b1a5e", textShadow: "0 10px 0 rgba(0,0,0,.3)" }}>{thumb}</div>}
+      {!thumb && <Audio src={staticFile(`audio/${slug}/${s.id}.mp3`)} />}
+      {!thumb && sfx.map((q, i) => <Sequence key={i} from={Math.round(q.at * fps)} durationInFrames={fps * 2}><Audio src={staticFile(`sfx/${q.name}.wav`)} volume={0.6} /></Sequence>)}
+      {!thumb && <div style={{ position: "absolute", bottom: capBottom, left: "6%", right: "6%", textAlign: "center", fontFamily: FONT, fontSize: vertical ? 84 : 72, fontWeight: 900, lineHeight: 1.15,
         color: "#fff", paintOrder: "stroke fill", WebkitTextStroke: "10px #2b2b4a", textShadow: "0 6px 0 rgba(0,0,0,.25)",
-        opacity: interpolate(f, [0, 6], [0, 1], { extrapolateRight: "clamp" }), transform: `translateY(${interpolate(f, [0, 8], [24, 0], { extrapolateRight: "clamp" })}px)` }}>{s.caption}</div>
+        opacity: interpolate(f, [0, 6], [0, 1], { extrapolateRight: "clamp" }), transform: `translateY(${interpolate(f, [0, 8], [24, 0], { extrapolateRight: "clamp" })}px)` }}>{s.caption}</div>}
     </AbsoluteFill>
   );
 };
@@ -140,7 +158,11 @@ export const Story: React.FC<{ slug: string; scenes?: Scene[]; vertical?: boolea
   return (
     <AbsoluteFill>
       <Audio src={staticFile("music/bg.mp3")} volume={0.07} loop />
-      {scenes.map((s) => { const d = Math.round(s.duration * 30); const el = <Sequence key={s.id} from={start} durationInFrames={d}><SceneView s={s} slug={slug} vertical={vertical} /></Sequence>; start += d; return el; })}
+      {scenes.map((s, idx) => { const d = Math.round(s.duration * 30); const el = <Sequence key={s.id} from={start} durationInFrames={d}><SceneView s={s} slug={slug} vertical={vertical} idx={idx} /></Sequence>; start += d; return el; })}
     </AbsoluteFill>
   );
 };
+
+export const Thumb: React.FC<{ slug: string; scenes?: Scene[]; title?: string }> = ({ slug, scenes = [], title = "" }) => (
+  <AbsoluteFill>{scenes[0] && <SceneView s={{ ...scenes[0], cam: "push", items: scenes[0].items }} slug={slug} vertical={false} thumb={title} />}</AbsoluteFill>
+);

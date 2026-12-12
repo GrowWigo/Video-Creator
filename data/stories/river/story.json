@@ -1,0 +1,572 @@
+{
+ "title": "चिंटू और जादुई पुल",
+ "slug": "river",
+ "lesson": "मिलकर काम करने से मुश्किल आसान",
+ "scenes": [
+  {
+   "id": "s01",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    "bunny"
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "held",
+     "on": "chintu",
+     "sc": 0.4
+    }
+   ],
+   "narration": "वाह! चिंटू के पास सेबों की टोकरी है! पर नदी किनारे एक शरारत होने वाली है!",
+   "caption": "सेबों की टोकरी!",
+   "sfx": "boing",
+   "duration": 7.85
+  },
+  {
+   "id": "s02",
+   "bg": "river",
+   "chars": [
+    "chintu",
+    {
+     "id": "bunny",
+     "act": "hop"
+    }
+   ],
+   "items": [],
+   "narration": "बनी ने कहा, चिंटू, नदी के उस पार मेरी नानी का घर है। चलो वहाँ सेब ले चलें!",
+   "caption": "नानी के घर चलें!",
+   "sfx": "pop",
+   "duration": 8.42
+  },
+  {
+   "id": "s03",
+   "bg": "river",
+   "chars": [
+    "chintu",
+    "bunny",
+    {
+     "id": "baby",
+     "act": "hop"
+    }
+   ],
+   "items": [
+    {
+     "e": "🎁",
+     "x": 0.5,
+     "mode": "high",
+     "sc": 0.5,
+     "y": 1.3
+    }
+   ],
+   "narration": "बच्चों, इस कहानी के आखिर में एक जादुई पुल बनेगा! देखते रहना!",
+   "caption": "जादुई पुल!",
+   "sfx": "tada",
+   "duration": 6.36
+  },
+  {
+   "id": "s04",
+   "bg": "forest",
+   "chars": [
+    "chintu",
+    "bunny",
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🦋",
+     "x": 0.3,
+     "mode": "high",
+     "sc": 0.4,
+     "y": 0.9
+    }
+   ],
+   "narration": "तीनों दोस्त जंगल से गुज़रे। चिड़िया गाने लगी, चीं चीं चीं, चीं चीं चीं!",
+   "caption": "चीं चीं चीं!",
+   "sfx": "pop",
+   "duration": 7.58
+  },
+  {
+   "id": "s05",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "wobble"
+    },
+    "bunny",
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "held",
+     "on": "chintu",
+     "sc": 0.4
+    }
+   ],
+   "narration": "अचानक चिंटू का पैर फिसला! अरे अरे अरे! सेब हाथ से छूट गए!",
+   "caption": "अरे अरे अरे!",
+   "sfx": "boing",
+   "duration": 6.72
+  },
+  {
+   "id": "s06",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "sad"
+    },
+    "bunny",
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.3,
+     "mode": "plop",
+     "sc": 0.4
+    },
+    {
+     "e": "🍎",
+     "x": 0.4,
+     "mode": "plop",
+     "sc": 0.4,
+     "d": 0.4
+    },
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "plop",
+     "sc": 0.4,
+     "d": 0.8
+    }
+   ],
+   "narration": "छपाक! छपाक! छपाक! सेब नदी में गिरे और बहने लगे! बहते गए, बहते गए!",
+   "caption": "छपाक! छपाक!",
+   "sfx": "none",
+   "duration": 9.05
+  },
+  {
+   "id": "s07",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "sad"
+    },
+    "bunny",
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.62,
+     "mode": "drift",
+     "sc": 0.4
+    },
+    {
+     "e": "🍎",
+     "x": 0.72,
+     "mode": "drift",
+     "sc": 0.4
+    }
+   ],
+   "narration": "चिंटू रोने लगा। मेरे सेब! मेरे सेब! नदी में बह गए!",
+   "caption": "मेरे सेब!",
+   "sfx": "none",
+   "duration": 6.19
+  },
+  {
+   "id": "s08",
+   "bg": "river",
+   "chars": [
+    "chintu",
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "💡",
+     "x": 0.7,
+     "mode": "high",
+     "sc": 0.5,
+     "y": 1.3
+    }
+   ],
+   "narration": "बनी बोली, रोओ मत! मैं कुछ सोचती हूँ। बच्चों, तुम बताओ, सेब कैसे निकालें?",
+   "caption": "कैसे निकालें?",
+   "sfx": "pop",
+   "duration": 8.45
+  },
+  {
+   "id": "s09",
+   "bg": "forest",
+   "chars": [
+    "chintu",
+    "bunny",
+    {
+     "id": "baby",
+     "act": "hop"
+    }
+   ],
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 0.7
+    },
+    {
+     "e": "👆",
+     "x": 0.4,
+     "mode": "high",
+     "sc": 0.4,
+     "y": 1.5
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 1.4
+    }
+   ],
+   "narration": "मुन्नी ने पेड़ की तरफ़ इशारा किया। देखो, एक लंबा लकड़ी का तना!",
+   "caption": "लकड़ी का तना!",
+   "sfx": "pop",
+   "duration": 6.72
+  },
+  {
+   "id": "s10",
+   "bg": "forest",
+   "chars": [
+    "chintu",
+    {
+     "id": "bunny",
+     "act": "jump"
+    },
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 0.7
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 1.4
+    }
+   ],
+   "narration": "बनी ने पूरी ताकत लगाई, एक, दो, तीन, धक्का! लेकिन तना बहुत भारी था!",
+   "caption": "बहुत भारी!",
+   "sfx": "boing",
+   "duration": 8.4
+  },
+  {
+   "id": "s11",
+   "bg": "forest",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 0.7
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 1.4
+    }
+   ],
+   "narration": "मुन्नी बोली, हम सब मिलकर धक्का लगाएँगे! एक साथ, हेइशा! हेइशा!",
+   "caption": "हेइशा! हेइशा!",
+   "sfx": "tada",
+   "duration": 7.27
+  },
+  {
+   "id": "s12",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "drop",
+     "sc": 2.6
+    }
+   ],
+   "narration": "धड़ाम! तना नदी पर गिरा और बन गया पुल! वाह वाह वाह!",
+   "caption": "जादुई पुल बन गया!",
+   "sfx": "tada",
+   "duration": 6
+  },
+  {
+   "id": "s13",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "wobble"
+    },
+    {
+     "id": "bunny",
+     "act": "wobble"
+    },
+    {
+     "id": "baby",
+     "act": "wobble"
+    }
+   ],
+   "items": [
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 2.6
+    }
+   ],
+   "narration": "तीनों दोस्त पुल पर चले। डगमग, डगमग, संभल के! बच्चों, साँस रोको!",
+   "caption": "डगमग डगमग!",
+   "sfx": "pop",
+   "duration": 7.78
+  },
+  {
+   "id": "s14",
+   "bg": "river",
+   "chars": [
+    "chintu",
+    "bunny",
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "held",
+     "on": "baby",
+     "sc": 0.4
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 2.6
+    }
+   ],
+   "narration": "आगे एक पत्थर में सेब अटका मिला। मुन्नी ने हाथ बढ़ाया, थोड़ा और, मिल गया!",
+   "caption": "सेब मिल गया!",
+   "sfx": "tada",
+   "duration": 7.49
+  },
+  {
+   "id": "s15",
+   "bg": "river",
+   "chars": [
+    "chintu",
+    "bunny",
+    {
+     "id": "baby",
+     "act": "wobble"
+    }
+   ],
+   "items": [
+    {
+     "e": "🦋",
+     "x": 0.3,
+     "mode": "high",
+     "sc": 0.4,
+     "y": 1.2
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 2.6
+    }
+   ],
+   "narration": "तभी एक शरारती तितली आई। मुन्नी हँस पड़ी और सेब फिर हाथ से छूट गया!",
+   "caption": "तितली आई!",
+   "sfx": "boing",
+   "duration": 6.79
+  },
+  {
+   "id": "s16",
+   "bg": "river",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    "bunny",
+    "baby"
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "held",
+     "on": "chintu",
+     "sc": 0.4
+    },
+    {
+     "e": "🪵",
+     "x": 0.5,
+     "mode": "ground",
+     "sc": 2.6
+    }
+   ],
+   "narration": "लेकिन इस बार चिंटू तैयार था! उसने झट से सेब पकड़ लिया! शाबाश चिंटू!",
+   "caption": "शाबाश चिंटू!",
+   "sfx": "tada",
+   "duration": 7.44
+  },
+  {
+   "id": "s17",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [
+    {
+     "e": "🍎",
+     "x": 0.3,
+     "mode": "drop",
+     "sc": 0.4
+    },
+    {
+     "e": "🍎",
+     "x": 0.5,
+     "mode": "drop",
+     "sc": 0.4,
+     "d": 0.4
+    },
+    {
+     "e": "🍎",
+     "x": 0.7,
+     "mode": "drop",
+     "sc": 0.4,
+     "d": 0.8
+    }
+   ],
+   "narration": "नानी के घर पहुँचकर सबने मिलकर सेब खाए। नानी बोली, वाह बच्चों, कितने समझदार हो!",
+   "caption": "नानी खुश!",
+   "sfx": "tada",
+   "duration": 8.5
+  },
+  {
+   "id": "s18",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [],
+   "narration": "देखा बच्चों? मिलकर काम करो तो हर मुश्किल आसान हो जाती है!",
+   "caption": "मिलकर सब आसान!",
+   "sfx": "tada",
+   "duration": 5.93
+  },
+  {
+   "id": "s19",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "items": [],
+   "narration": "चलो चलो, फिर मिलेंगे! बाय बाय!",
+   "caption": "बाय बाय बच्चों!",
+   "sfx": "tada",
+   "duration": 4.34
+  }
+ ],
+ "shorts": [
+  {
+   "name": "m1",
+   "from": "s01",
+   "to": "s06"
+  },
+  {
+   "name": "m2",
+   "from": "s07",
+   "to": "s12"
+  },
+  {
+   "name": "m3",
+   "from": "s13",
+   "to": "s18"
+  }
+ ]
+}

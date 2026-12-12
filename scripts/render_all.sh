@@ -9,3 +9,4 @@ n=$(node -e "console.log(require('./data/stories/$slug/story.json').shorts.lengt
 for i in $(seq 0 $((n-1))); do
   npx remotion render Short out/$slug/short-$((i+1)).mp4 --props="{\"slug\":\"$slug\",\"index\":$i}"
 done
+bash scripts/thumbnail.sh $slug
