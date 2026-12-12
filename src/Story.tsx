@@ -1,64 +1,52 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate } from "remotion";
 import channel from "../config/channel.json";
-import { fall, floatUp, grav, hop } from "./physics";
+import { fall, floatUp, grav, hop, toss } from "./physics";
+import { Background, Foreground } from "./art/Background";
+import { CHAR, Pose } from "./art/Characters";
+import { ITEM, ITEM_BOX } from "./art/Items";
+import { Tree } from "./art/Tree";
 
-export type CharRef = string | { id: string; act?: string; lvl?: number; x?: number };
-export type Item = { e: string; x: number; mode?: "ground" | "drop" | "float" | "stuck" | "held" | "high"; sc?: number; on?: string; d?: number; y?: number };
+export type CharRef = string | { id: string; act?: string; lvl?: number; x?: number; mood?: Pose["mood"] };
+export type Item = { e: string; x: number; mode?: "ground" | "drop" | "float" | "stuck" | "held" | "high" | "toss"; sc?: number; on?: string; d?: number; y?: number; c?: string };
 export type Scene = { id: string; bg: string; chars: CharRef[]; narration: string; caption: string; items?: Item[]; sfx?: string; speaker?: string; duration: number };
 
-const FONT = '"Noto Sans Devanagari","FreeSans","Noto Color Emoji",sans-serif';
-const SKY: Record<string, [string, string, string]> = {
-  garden: ["#8fd3ff", "#d4f3ff", "#7ccf6a"], park: ["#9ee4ff", "#e3f8ff", "#8ad66b"], room: ["#ffe6a7", "#ffd9e4", "#d9a066"],
-  night: ["#2c3e8f", "#6a4c93", "#3d6b4f"], kitchen: ["#fff3b0", "#ffe0c2", "#e8b88a"], school: ["#cfe8ff", "#fff1a8", "#9bd36b"],
-};
-const norm = (c: CharRef) => (typeof c === "string" ? { id: c } : c) as { id: string; act?: string; lvl?: number; x?: number };
-const TREE = 2.6; // tree size in character units
-
-const Em: React.FC<{ e: string; size: number; style?: React.CSSProperties }> = ({ e, size, style }) => (
-  <div style={{ fontSize: size, lineHeight: 1, width: size, height: size, textAlign: "center", fontFamily: FONT, ...style }}>{e}</div>
-);
+const FONT = '"Noto Sans Devanagari","FreeSans",sans-serif';
+const norm = (c: CharRef) => (typeof c === "string" ? { id: c } : c) as { id: string; act?: string; lvl?: number; x?: number; mood?: Pose["mood"] };
+const MOOD: Record<string, Pose["mood"]> = { cheer: "happy", sad: "sad", climb: "determined", wobble: "worry", tumble: "surprise", sneeze: "sneeze", jump: "determined" };
+const TREE_W = 1.5; // tree width in S units
 
 const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s, slug, vertical }) => {
   const f = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = f / fps;
-  const S = vertical ? 300 : 290;
-  const groundY = H * (vertical ? 0.66 : 0.74);
-  const [top, mid, grass] = SKY[s.bg] ?? SKY.garden;
-  const chars = s.chars.map(norm);
-  const n = chars.length;
-  const g = grav(S);
-  const speaking = t < s.duration - 0.6;
-  const speaker = s.speaker ?? chars[0].id;
+  const maxLvl = Math.max(0, ...s.chars.map((c) => (typeof c === "string" ? 0 : c.lvl ?? 0)));
+  const S = (vertical ? 370 : 400) * (maxLvl >= 2 ? 0.7 : 1);
+  const CW = S * 0.85, CH = CW * 1.4, FEET = CH * 0.976, STEP = S * 0.86;
+  const groundY = H * (vertical ? 0.68 : 0.74);
+  const chars = s.chars.map(norm), n = chars.length, g = grav(S);
+  const speaking = t < s.duration - 0.6, speaker = s.speaker ?? chars[0].id;
   const zoom = 1 + 0.04 * (t / s.duration);
+  const hasTree = (s.items ?? []).some((q) => q.e === "🌳");
 
-  // ---- actors ----
   const actors = chars.map((c, i) => {
-    const hasTree = (s.items ?? []).some((q) => q.e === "🌳"); const lo = hasTree ? 0.16 : 0.22, span = hasTree ? 0.4 : 0.56;
+    const lo = hasTree ? 0.16 : 0.22, span = hasTree ? 0.4 : 0.56;
     const x = (c.x ?? (n === 1 ? (hasTree ? 0.35 : 0.5) : lo + (span * i) / (n - 1))) * W;
-    const lvl = c.lvl ?? 0;
-    let h = lvl * S * 0.78, dx = 0, rot = 0, sx = 1, sy = 1, thud = -1;
-    const act = c.act ?? "idle", ti = t - i * 0.12;
-    const breathe = 1 + 0.015 * Math.sin(t * 3 + i);
-    if (act === "hop" || act === "cheer") {
-      const p = hop(Math.max(0, ti), S, act === "cheer" ? 0.5 : 0.32);
-      h += p.h; sx = p.sx; sy = p.sy; if (act === "cheer") rot = Math.sin(ti * 9) * 6;
-    } else if (act === "jump") { // anticipation crouch then big leap, repeated
-      const T = 1.5, ph = ti % T;
-      if (ph < 0.3) { sy = 1 - 0.18 * Math.sin((ph / 0.3) * Math.PI / 2); sx = 1 + 0.1 * (1 - sy) * 4; }
-      else { const v = Math.sqrt(2 * g * S * 0.9), a = ph - 0.3; h += Math.max(0, v * a - 0.5 * g * a * a); sy = 1.08; sx = 0.95; }
-    } else if (act === "sad") { rot = 5; sy = 0.96 * breathe; dx = Math.sin(t * 1.5) * 2; }
-    else if (act === "climb") { // climb trunk slowly, lose grip, fall with gravity
+    const lvl = c.lvl ?? 0, base = lvl * STEP;
+    let h = base, dx = 0, rot = 0, sx = 1, sy = 1, thud = -1;
+    const act = c.act ?? "idle", ti = t - i * 0.12, breathe = 1 + 0.012 * Math.sin(t * 3 + i);
+    if (act === "hop" || act === "cheer") { const p = hop(Math.max(0, ti), S, act === "cheer" ? 0.5 : 0.32); h += p.h; sx = p.sx; sy = p.sy; if (act === "cheer") rot = Math.sin(ti * 9) * 5; }
+    else if (act === "jump") { const T = 1.5, ph = ti % T; if (ph < 0.3) { sy = 1 - 0.14 * Math.sin((ph / 0.3) * Math.PI / 2); sx = 1 + (1 - sy) * 0.6; } else { const v = Math.sqrt(2 * g * S * 0.9), a = ph - 0.3; h += Math.max(0, v * a - 0.5 * g * a * a); sy = 1.06; sx = 0.96; } }
+    else if (act === "sad") { rot = 3; sy = 0.97 * breathe; }
+    else if (act === "climb") {
       const tc = 2.6, treeX = 0.74 * W;
-      if (ti < tc) { const k = ti / tc; h += k * S * 1.3; dx = (treeX - x) * Math.min(1, k * 2) - S * 0.3 * Math.min(1, k * 2); rot = Math.sin(ti * 14) * 5; }
-      else { const fl = fall(ti - tc, S * 1.3, S, 0.25); h += fl.h; dx = (treeX - x) - S * 0.3 + (ti - tc) * 40; sy = 1 - 0.15 * fl.squash; sx = 1 + 0.12 * fl.squash; if (ti - tc > fl.impactT && thud < 0) thud = tc + fl.impactT; thud = tc + fl.impactT; }
-    } else if (act === "wobble") { rot = Math.sin(t * 11 + lvl) * (2 + (t / s.duration) * 9) * (0.4 + lvl * 0.6); }
-    else if (act === "tumble") { // stack collapses: everyone falls from their level, spins a bit
-      const delay = (2 - lvl) * 0.05; const fl = fall(Math.max(0, t - 0.5 - delay), lvl * S * 0.78, S, 0.3);
-      h = fl.h; sy = 1 - 0.15 * fl.squash; sx = 1 + 0.12 * fl.squash; const dir = [-1.2, 0.2, 1.3][lvl] ?? 0, k = Math.min(1, Math.max(0, t - 0.5)); rot = k * dir * 16; dx = k * dir * 110; thud = 0.5 + fl.impactT;
-    } else { sy = breathe; sx = 1 / Math.sqrt(breathe); }
-    const air = h > lvl * S * 0.78 + 4;
+      if (ti < tc) { const k = ti / tc; h += k * S * 1.3; dx = (treeX - x) * Math.min(1, k * 2) - S * 0.25 * Math.min(1, k * 2); rot = Math.sin(ti * 14) * 4; }
+      else { const fl = fall(ti - tc, S * 1.3, S, 0.25); h += fl.h; dx = treeX - x - S * 0.25 + (ti - tc) * 40; sy = 1 - 0.13 * fl.squash; sx = 1 + 0.1 * fl.squash; thud = tc + fl.impactT; }
+    } else if (act === "wobble") { rot = Math.sin(t * 11 + lvl) * (2 + (t / s.duration) * 8) * (0.4 + lvl * 0.6); }
+    else if (act === "tumble") { const dir = [-1.2, 0.2, 1.3][lvl] ?? 0, k = Math.min(1, Math.max(0, t - 0.5)); const fl = fall(Math.max(0, t - 0.5 - (2 - lvl) * 0.05), base, S, 0.3); h = fl.h; sy = 1 - 0.13 * fl.squash; sx = 1 + 0.1 * fl.squash; rot = k * dir * 16; dx = k * dir * 110; thud = 0.5 + fl.impactT; }
+    else if (act === "sneeze") { if (ti < 0.9) { rot = -(ti / 0.9) * 9; sy = 1 + 0.04 * (ti / 0.9); } else if (ti < 1.15) { rot = 14; sx = 1.1; sy = 0.92; } else { rot = 14 * Math.exp(-(ti - 1.15) * 5); } }
+    else { sy = breathe; sx = 1 / Math.sqrt(breathe); }
+    const air = h > base + 4;
     let aL = 8 + 4 * Math.sin(t * 2 + i), aR = aL;
     if (act === "cheer") aL = aR = 150 + 20 * Math.sin(ti * 12);
     else if (act === "hop") aL = aR = air ? 70 : 15;
@@ -67,26 +55,27 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
     else if (act === "climb") { aL = 165 + 12 * Math.sin(ti * 14); aR = 150 - 12 * Math.sin(ti * 14); }
     else if (act === "wobble") aL = aR = 85 + 12 * Math.sin(t * 11);
     else if (act === "tumble") { aL = 100 * Math.sin(t * 16); aR = -100 * Math.sin(t * 16); }
-    if (c.id === speaker && speaking) sy *= 1 + 0.025 * Math.abs(Math.sin(t * 13)); // talk bounce
-    return { ...c, x: x + dx, h, rot, sx, sy, thud, bx: x, aL, aR };
+    else if (act === "sneeze") aL = aR = 30;
+    const pose: Pose = { aL, aR, mood: c.mood ?? MOOD[act] ?? "smile", talk: c.id === speaker && speaking, blink: (t * 1000 + i * 900) % 3300 < 130, t };
+    return { ...c, x: x + dx, h, rot, sx, sy, thud, bx: x, pose, lvl };
   });
   const pos = (id: string) => actors.find((a) => a.id === id) ?? actors[0];
 
-  // ---- items ----
   const items = (s.items ?? []).map((it, k) => {
-    const ti = Math.max(0, t - (it.d ?? 0)), size = S * (it.sc ?? 0.7), x = it.x * W;
-    let h = 0, dx = 0, rot = 0, vis = t >= (it.d ?? 0), sc = 1, thud = -1;
+    const d0 = it.d ?? 0, ti = Math.max(0, t - d0), size = S * (it.sc ?? 0.7) * (it.e === "🌳" ? TREE_W / 0.7 * 0.7 : 1), x = it.x * W;
+    let h = 0, dx = 0, rot = 0, sc = 1, thud = -1;
     const base = it.mode ?? "ground";
-    if (base === "drop") { const fl = fall(ti, groundY + size, S, 0.4); h = fl.h; rot = Math.min(1, ti * 2) * 20; thud = (it.d ?? 0) + fl.impactT; }
-    else if (base === "float") { const p = floatUp(ti, S); h = S * 0.9 + p.h; dx = p.dx; rot = Math.sin(ti * 2.2) * 8; }
+    if (base === "drop") { const fl = fall(ti, groundY + size, S, 0.4); h = fl.h; rot = Math.min(1, ti * 2) * 20; thud = d0 + fl.impactT; }
+    else if (base === "toss") { const p = toss(ti, S * 1.8, S, 0.35); h = p.h; rot = ti * 260 * Math.max(0, 1 - ti / 1.6); thud = d0 + p.impactT; }
+    else if (base === "float") { const p = floatUp(ti, S); h = CH * 0.55 + p.h; dx = p.dx; rot = Math.sin(ti * 2.2) * 8; }
     else if (base === "stuck") { rot = Math.sin(t * 2.4) * 7; }
-    else if (base === "held") { const a = pos(it.on ?? chars[0].id); dx = a.x - x + S * 0.38; h = a.h + S * 0.95 + Math.sin(t * 3) * 6; }
-    else if (base === "high") { sc = spring({ frame: f - (it.d ?? 0) * fps, fps, config: { damping: 7 } }); h = (it.y ?? 1.35) * S + Math.sin(t * 3) * 8; }
-    else if (base === "ground") { sc = spring({ frame: f, fps, config: { damping: 9 } }); }
-    return { it, k, size, x: x + dx, h, rot, vis, sc, thud, base };
+    else if (base === "held") { const a = pos(it.on ?? chars[0].id); dx = a.x - x + CW * 0.34; h = a.h + CH * 0.5 + Math.sin(t * 3) * 5; rot = Math.sin(t * 2) * 5; }
+    else if (base === "high") { sc = spring({ frame: f - d0 * fps, fps, config: { damping: 7 } }); h = (it.y ?? 1.35) * S + CH * 0.3 + Math.sin(t * 3) * 8; }
+    else { sc = spring({ frame: f, fps, config: { damping: 9 } }); }
+    return { it, k, size, x: x + dx, h, rot, vis: t >= d0, sc, thud, base };
   });
   const tree = items.find((i) => i.it.e === "🌳");
-  const treeTop = (tree ? tree.size : 0) * 0.82;
+  const treeH = tree ? tree.size * (400 / 300) : 0;
 
   const sfxList: { name: string; at: number }[] = [];
   if (s.sfx && s.sfx !== "none") sfxList.push({ name: s.sfx, at: 0 });
@@ -96,81 +85,52 @@ const SceneView: React.FC<{ s: Scene; slug: string; vertical: boolean }> = ({ s,
   const seen = new Set<string>();
   const sfx = sfxList.filter((q) => { const key = q.name + Math.round(q.at * 5); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
 
-  const shadow = (cx: number, h: number, w: number) => (
-    <div style={{ position: "absolute", left: cx - (w * (1 - Math.min(0.5, h / (S * 3)))) / 2, top: groundY - 10, width: w * (1 - Math.min(0.5, h / (S * 3))),
-      height: 22, borderRadius: "50%", background: "rgba(0,0,0,0.22)", opacity: 1 - Math.min(0.6, h / (S * 2.5)), filter: "blur(3px)" }} />
-  );
+  const shadow = (cx: number, h: number, w: number) => { const k = 1 - Math.min(0.5, h / (S * 3)); return (
+    <div style={{ position: "absolute", left: cx - (w * k) / 2, top: groundY - 11, width: w * k, height: 24, borderRadius: "50%", background: "rgba(20,40,10,0.3)", opacity: 1 - Math.min(0.6, h / (S * 2.5)), filter: "blur(4px)" }} />); };
 
-  const capBottom = vertical ? H * 0.2 : H * 0.07;
+  const artItem = (i: (typeof items)[number], bottomY: number) => {
+    const box = ITEM_BOX[i.it.e] ?? [100, 100, 0], Art = ITEM[i.it.e], w = i.size, hh = (w * box[1]) / box[0];
+    return (
+      <div style={{ position: "absolute", left: i.x - w / 2, top: bottomY - hh, width: w, height: hh, transform: `rotate(${i.rot}deg) scale(${i.sc})`, transformOrigin: "50% 100%" }}>
+        <svg width={w} height={hh} viewBox={`0 ${box[2]} ${box[0]} ${box[1]}`} style={{ overflow: "visible" }}>
+          {Art ? <Art uid={`it${i.k}${s.id}`} c={i.it.c} t={t} /> : null}
+        </svg>
+      </div>);
+  };
+
+  const capBottom = vertical ? H * 0.2 : H * 0.06;
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${top},${mid})`, overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: "#8fd3ff" }}>
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 70%" }}>
-        {/* sun/moon + clouds drifting at constant speed */}
-        {s.bg === "night" ? <div style={{ position: "absolute", left: W * 0.08, top: H * 0.07 }}><Em e="🌙" size={S * 0.6} /></div>
-          : <div style={{ position: "absolute", left: W * 0.08, top: H * 0.07, width: S * 0.55, height: S * 0.55, borderRadius: "50%", background: "radial-gradient(#fff6a8,#ffd43b)", boxShadow: `0 0 ${60 + 10 * Math.sin(t * 2)}px 20px rgba(255,220,80,.6)` }} />}
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ position: "absolute", top: H * (0.1 + 0.07 * i), left: ((((i * 0.37 * W + t * (18 + i * 6)) % (W + 300)) + (W + 300)) % (W + 300)) - 200, opacity: 0.9 }}>
-            <Em e="☁️" size={S * (0.55 + 0.15 * i)} />
-          </div>
-        ))}
-        {/* ground */}
-        <div style={{ position: "absolute", left: -50, right: -50, top: groundY - 30, bottom: -50, background: `linear-gradient(${grass},${grass}dd)`, borderTopLeftRadius: "60% 40px", borderTopRightRadius: "60% 40px" }} />
-        {/* world items (behind actors) */}
-        {items.filter((i) => i.vis && i.base !== "held" && i.base !== "high").map((i) => (
-          <React.Fragment key={i.k}>
-            {i.base === "ground" || i.base === "drop" ? shadow(i.x, i.h, i.size * 0.8) : null}
-            <div style={{ position: "absolute", left: i.x - i.size / 2,
-              top: i.base === "stuck" ? groundY - treeTop - i.size * 0.5 : groundY - i.size * 0.92 - i.h,
-              transform: `rotate(${i.rot}deg) scale(${i.sc})`, transformOrigin: "50% 100%" }}>
-              <Em e={i.it.e} size={i.size} />
-            </div>
-          </React.Fragment>
-        ))}
-        {/* actors with ground shadows */}
-        {actors.map((a) => (
-          <React.Fragment key={a.id}>{shadow(a.x, a.h, S * 0.7)}</React.Fragment>
-        ))}
-        {[...actors].sort((a, b) => (a.lvl ?? 0) - (b.lvl ?? 0)).map((a) => {
-          const ch = (channel.characters as any)[a.id];
-          const HS = S * 0.55, B = S * 0.92, tt = B - S * 0.13 - S * 0.36, col = ch.color, dark = "rgba(0,0,0,.18)";
-          const arm = (left: boolean, ang: number) => (
-            <div style={{ position: "absolute", left: left ? S * 0.25 : S * 0.63, top: tt + S * 0.04, width: S * 0.12, height: S * 0.3, borderRadius: S * 0.06, background: col, boxShadow: `inset -4px -4px 0 ${dark}`,
-              transformOrigin: "50% 12%", transform: `rotate(${left ? ang : -ang}deg)` }} />
-          );
+        <Background bg={s.bg} W={W} H={H} groundY={groundY} t={t} S={S} />
+        {items.filter((i) => i.vis && i.base !== "held" && i.base !== "high").map((i) => {
+          if (i.it.e === "🌳") return (
+            <React.Fragment key={i.k}>{shadow(i.x, 0, i.size * 0.7)}
+              <div style={{ position: "absolute", left: i.x - i.size / 2, top: groundY - treeH + 4, width: i.size, height: treeH }}>
+                <svg width={i.size} height={treeH} viewBox="0 0 300 400" style={{ overflow: "visible" }}><Tree uid={"st" + s.id} t={t} tone={0.3} /></svg></div></React.Fragment>);
+          if (i.base === "stuck") return <React.Fragment key={i.k}>{artItem(i, groundY - treeH * 0.78)}</React.Fragment>;
+          return <React.Fragment key={i.k}>{(i.base === "ground" || i.base === "drop" || i.base === "toss") ? shadow(i.x, i.h, i.size * 0.8) : null}{artItem(i, groundY - i.h + 6)}</React.Fragment>;
+        })}
+        {actors.map((a) => <React.Fragment key={a.id + "s"}>{shadow(a.x, a.h, CW * 0.8)}</React.Fragment>)}
+        {[...actors].sort((a, b) => a.lvl - b.lvl).map((a) => {
+          const Ch = CHAR[a.id];
           return (
-            <div key={a.id} style={{ position: "absolute", left: a.x - S / 2, top: groundY - B - a.h, width: S, height: S,
-              transform: `rotate(${a.rot}deg) scale(${a.sx},${a.sy})`, transformOrigin: `50% ${B}px` }}>
-              {[0.3, 0.53].map((lx, k) => <div key={k} style={{ position: "absolute", left: S * lx, top: B - S * 0.13, width: S * 0.17, height: S * 0.13, borderRadius: "50% 50% 40% 40%", background: col, filter: "brightness(.85)" }} />)}
-              {arm(true, a.aL)}{arm(false, a.aR)}
-              <div style={{ position: "absolute", left: S * 0.3, top: tt, width: S * 0.4, height: S * 0.36, borderRadius: "38%", background: col, boxShadow: `inset -8px -8px 0 ${dark}` }}>
-                <div style={{ margin: "22% auto 0", width: "55%", height: "55%", borderRadius: "50%", background: "rgba(255,255,255,.35)" }} />
-              </div>
-              <div style={{ position: "absolute", left: (S - HS) / 2, top: tt - HS * 0.9 + S * 0.04 }}><Em e={ch.emoji} size={HS} /></div>
-            </div>
-          );
+            <div key={a.id} style={{ position: "absolute", left: a.x - CW / 2, top: groundY - FEET - a.h, width: CW, height: CH, transform: `rotate(${a.rot}deg) scale(${a.sx},${a.sy})`, transformOrigin: `50% ${FEET}px` }}>
+              <svg width={CW} height={CH} viewBox="0 0 300 420" style={{ overflow: "visible" }}><Ch p={a.pose} uid={a.id + s.id} /></svg>
+            </div>);
         })}
         {actors.filter((a) => !a.lvl).map((a) => {
           const ch = (channel.characters as any)[a.id];
-          return (
-            <div key={a.id + "n"} style={{ position: "absolute", left: a.bx - 120, width: 240, top: groundY + 26, opacity: a.h > S * 0.4 ? 0 : 1, textAlign: "center", fontFamily: FONT, fontSize: 46, fontWeight: 800, color: "#fff", paintOrder: "stroke fill", WebkitTextStroke: "8px #2b2b4a" }}>{ch.name}</div>
-          );
+          return <div key={a.id + "n"} style={{ position: "absolute", left: a.bx - 120, width: 240, top: groundY + 26, opacity: a.h > S * 0.4 ? 0 : 1, textAlign: "center", fontFamily: FONT, fontSize: 50, fontWeight: 800, color: "#fff", paintOrder: "stroke fill", WebkitTextStroke: "8px #2b2b4a" }}>{ch.name}</div>;
         })}
-        {/* floating / held / high items (in front) */}
-        {items.filter((i) => i.vis && (i.base === "held" || i.base === "high")).map((i) => (
-          <div key={i.k} style={{ position: "absolute", left: i.x - i.size / 2, top: groundY - S * 0.92 - i.h, transform: `scale(${i.sc}) rotate(${i.rot}deg)` }}>
-            <Em e={i.it.e} size={i.size} />
-          </div>
-        ))}
+        {items.filter((i) => i.vis && (i.base === "held" || i.base === "high")).map((i) => <React.Fragment key={i.k}>{artItem(i, groundY - i.h)}</React.Fragment>)}
+        <Foreground bg={s.bg} W={W} H={H} groundY={groundY} t={t} />
       </AbsoluteFill>
       <Audio src={staticFile(`audio/${slug}/${s.id}.mp3`)} />
-      {sfx.map((q, i) => (
-        <Sequence key={i} from={Math.round(q.at * fps)} durationInFrames={fps * 2}><Audio src={staticFile(`sfx/${q.name}.wav`)} volume={0.6} /></Sequence>
-      ))}
+      {sfx.map((q, i) => <Sequence key={i} from={Math.round(q.at * fps)} durationInFrames={fps * 2}><Audio src={staticFile(`sfx/${q.name}.wav`)} volume={0.6} /></Sequence>)}
       <div style={{ position: "absolute", bottom: capBottom, left: "6%", right: "6%", textAlign: "center", fontFamily: FONT, fontSize: vertical ? 84 : 72, fontWeight: 900, lineHeight: 1.15,
         color: "#fff", paintOrder: "stroke fill", WebkitTextStroke: "10px #2b2b4a", textShadow: "0 6px 0 rgba(0,0,0,.25)",
-        opacity: interpolate(f, [0, 6], [0, 1], { extrapolateRight: "clamp" }), transform: `translateY(${interpolate(f, [0, 8], [24, 0], { extrapolateRight: "clamp" })}px)` }}>
-        {s.caption}
-      </div>
+        opacity: interpolate(f, [0, 6], [0, 1], { extrapolateRight: "clamp" }), transform: `translateY(${interpolate(f, [0, 8], [24, 0], { extrapolateRight: "clamp" })}px)` }}>{s.caption}</div>
     </AbsoluteFill>
   );
 };
@@ -180,12 +140,7 @@ export const Story: React.FC<{ slug: string; scenes?: Scene[]; vertical?: boolea
   return (
     <AbsoluteFill>
       <Audio src={staticFile("music/bg.mp3")} volume={0.07} loop />
-      {scenes.map((s) => {
-        const d = Math.round(s.duration * 30);
-        const el = <Sequence key={s.id} from={start} durationInFrames={d}><SceneView s={s} slug={slug} vertical={vertical} /></Sequence>;
-        start += d;
-        return el;
-      })}
+      {scenes.map((s) => { const d = Math.round(s.duration * 30); const el = <Sequence key={s.id} from={start} durationInFrames={d}><SceneView s={s} slug={slug} vertical={vertical} /></Sequence>; start += d; return el; })}
     </AbsoluteFill>
   );
 };

@@ -27,6 +27,9 @@ Tum "Kids Story Video Agent" ho. Output: 1 long video (60-299 sec) + 3 se 8 Shor
 8. Aawaz: energetic, warm, simple shabd (1 line = max 10 shabd), sound effects har action pe.
 9. Shorts ke liye har story me **3-8 self-contained "mini-episodes"** banao, jinke shuru me mini-hook ho aur end me mini-payoff/cliffhanger.
 
+## Visual style (STRICT - read `STYLE.md` and look at `references/*.jpg` before writing a story)
+2D painted storybook cartoon, same art for every video; characters from `config/channel.json` only (rigs in `src/art/Characters.tsx`). Do not invent new art styles, emoji, or break physics (gravity, bounce, shadows). Items allowed: 🎈🎁🧸🍦🍎🍪🍫🦋💡👆🎠🔍🌳 (mapped to vector art in `src/art/Items.tsx`; to add one, draw it there first).
+
 ## Workflow
 1. User se sirf topic/idea lo (na de to khud chuno: season, toys, family, school, animals). Doubt ho to ek-do short sawal pucho.
 2. `data/stories/<slug>/story.json` likho (schema neeche). Scenes ko `hook`/`short` markers ke saath design karo.
@@ -40,7 +43,7 @@ Tum "Kids Story Video Agent" ho. Output: 1 long video (60-299 sec) + 3 se 8 Shor
 {
   "title": "...", "slug": "...", "lesson": "...",
   "scenes": [
-    {"id": "s01", "bg": "garden|room|park|night|kitchen|school", "chars": ["chintu","bunny"],
+    {"id": "s01", "bg": "garden|park|forest|river|night", "chars": ["chintu",{"id":"bunny","act":"hop"}],
      "narration": "Hindi line(s)", "caption": "chhota screen text",
      "emoji": ["🧸","🎈"], "sfx": "pop|boing|tada|none"}
   ],
@@ -48,6 +51,9 @@ Tum "Kids Story Video Agent" ho. Output: 1 long video (60-299 sec) + 3 se 8 Shor
 }
 ```
 `duration` voice.py khud bharta hai - haath se mat likho.
+- char `act`: idle|hop|cheer|jump|sad|climb|wobble|tumble|sneeze; optional `lvl` (stack height 0-2), `x` (0-1), `mood`.
+- item `mode`: ground|drop|toss|float|stuck|held(+`on`)|high; `x` 0-1, `sc`, `d` delay sec, `c` balloon colour red|yellow|blue. Tree: `{"e":"🌳","x":0.74,"sc":0.7}`; keep chars left (x<0.55) when a tree is present.
+- Stories with `lvl>=2` stacks shrink automatically. After voice.py run `node scripts/suggest_shorts.js <slug>` (auto 40-50s ranges); each short should start on a hook scene.
 
 ## Quality check pehle user ko dikhane se
 - Pehle 5s me hook hai? Har ~10s me naya beat? Catchphrase 3x? Lesson 1 line me?

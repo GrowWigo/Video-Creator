@@ -27,6 +27,13 @@ export function fall(t: number, h0: number, S: number, e = 0.35) {
 
 /** Helium balloon: quick accel to terminal velocity (drag), gentle sway. */
 export function floatUp(t: number, S: number) {
-  const vT = S * 0.9, tau = 0.6;
+  const vT = S * 0.5, tau = 0.6;
   return { h: vT * (t - tau * (1 - Math.exp(-t / tau))), dx: Math.sin(t * 2.2) * S * 0.12 * Math.min(1, t) };
+}
+
+/** Tossed object: up with initial speed for peak height pk (px), then gravity + bounces. */
+export function toss(t: number, pk: number, S: number, e = 0.4) {
+  const g = grav(S); let v = Math.sqrt(2 * g * pk), tt = t, first = (2 * v) / g, impact = first;
+  for (let i = 0; i < 4; i++) { const air = (2 * v) / g; if (tt < air) return { h: v * tt - 0.5 * g * tt * tt, impactT: impact }; tt -= air; v *= e; }
+  return { h: 0, impactT: impact };
 }
