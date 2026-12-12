@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
-import {C, SANS, SERIF} from './theme';
+import {C, SANS, SERIF, T, DARKT, LIGHTT} from './theme';
+import {Star} from '@remotion/shapes';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {slide} from '@remotion/transitions/slide';
 import {wipe} from '@remotion/transitions/wipe';
@@ -20,13 +21,24 @@ export type Scene =
 export type Cap = {cap?: string};
 export type MediaScene = {type: 'media'; src: string; startFrom?: number; ratio?: number; title: string; source: string; dur: number; audio?: string};
 export const TR = 12;
-export type ReelProps = {topic: string; music?: string; scenes: Scene[]};
+export type ReelProps = {theme?: 'dark' | 'light'; topic: string; music?: string; scenes: Scene[]};
 export const totalFrames = (p: ReelProps) => Math.round(p.scenes.reduce((a, s) => a + s.dur, 0) * FPS) - (p.scenes.length - 1) * TR;
 
 const useIn = (delay = 0, damping = 14) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   return spring({frame: f - delay, fps, config: {damping, stiffness: 120, mass: 0.7}});
+};
+
+const LightBg: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: '#F0F0ED'}}>
+      <AbsoluteFill style={{backgroundImage: 'radial-gradient(#00000026 2px, transparent 2px)', backgroundSize: '54px 54px'}} />
+      <div style={{position: 'absolute', width: 1000, height: 1000, borderRadius: '50%', right: -400, top: 700, background: `radial-gradient(circle, ${C.yellow}55, transparent 65%)`}} />
+      <div style={{position: 'absolute', left: -90, top: 70, transform: `rotate(${f * 0.6}deg)`}}><Star points={12} innerRadius={95} outerRadius={175} fill={C.yellow} cornerRadius={14} /></div>
+    </AbsoluteFill>
+  );
 };
 
 const Bg: React.FC = () => {
@@ -49,7 +61,7 @@ const Word: React.FC<{t: string; i: number; hl?: boolean; size: number}> = ({t, 
     <div style={{overflow: 'hidden', lineHeight: 1.05}}>
       <div style={{transform: `translateY(${(1 - p) * 110}%) rotate(${(1 - p) * 4}deg) scale(${1 + (1 - p) * 0.15})`, opacity: p, filter: `blur(${(1 - p) * 14}px)`, textShadow: hl ? 'none' : `0 0 40px ${C.yellow}44`,
         fontFamily: SANS, fontWeight: 900, fontSize: size, letterSpacing: -4, textTransform: 'uppercase',
-        color: hl ? C.bg : C.white, background: hl ? C.yellow : 'transparent', padding: hl ? '0 28px' : 0, borderRadius: 18, display: 'inline-block'}}>{t}</div>
+        color: hl ? C.bg : T.fg, background: hl ? C.yellow : 'transparent', padding: hl ? '0 28px' : 0, borderRadius: 18, display: 'inline-block'}}>{t}</div>
     </div>
   );
 };
@@ -67,8 +79,8 @@ const Point: React.FC<Extract<Scene, {type: 'point'}>> = ({num, title, body}) =>
     <AbsoluteFill style={{justifyContent: 'center', padding: '0 70px'}}>
       <div style={{fontFamily: SERIF, fontSize: 520, fontWeight: 900, color: C.yellow, opacity: 0.18 * p, position: 'absolute', right: 20, top: 180, lineHeight: 1}}>{num}</div>
       <div style={{transform: `scale(${0.8 + 0.2 * p}) rotate(${(1 - p) * -6}deg)`, opacity: p, background: C.yellow, color: C.bg, fontFamily: SANS, fontWeight: 900, fontSize: 56, width: 120, height: 120, borderRadius: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 40}}>{num}</div>
-      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 112, lineHeight: 1.02, color: C.white, textTransform: 'uppercase', letterSpacing: -3, transform: `translateY(${(1 - p) * 60}px)`, opacity: p}}>{title}</div>
-      <div style={{fontFamily: SANS, fontSize: 52, lineHeight: 1.3, color: C.mute, marginTop: 40, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{body}</div>
+      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 112, lineHeight: 1.02, color: T.fg, textTransform: 'uppercase', letterSpacing: -3, transform: `translateY(${(1 - p) * 60}px)`, opacity: p}}>{title}</div>
+      <div style={{fontFamily: SANS, fontSize: 52, lineHeight: 1.3, color: T.mute, marginTop: 40, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{body}</div>
       <div style={{height: 8, background: C.yellow, marginTop: 50, width: `${interpolate(f, [8, 40], [0, 100], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)})}%`, borderRadius: 4}} />
     </AbsoluteFill>
   );
@@ -80,7 +92,7 @@ const Cards: React.FC<Extract<Scene, {type: 'cards'}>> = ({title, cards}) => {
   const tp = useIn(0);
   return (
     <AbsoluteFill style={{perspective: 1600}}>
-      <div style={{position: 'absolute', top: 150, left: 70, right: 70, fontFamily: SANS, fontWeight: 900, fontSize: 92, color: C.white, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, opacity: tp, transform: `translateY(${(1 - tp) * 50}px)`}}>{title}</div>
+      <div style={{position: 'absolute', top: 150, left: 70, right: 70, fontFamily: SANS, fontWeight: 900, fontSize: 92, color: T.fg, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, opacity: tp, transform: `translateY(${(1 - tp) * 50}px)`}}>{title}</div>
       <div style={{position: 'absolute', inset: 0, top: 480, transformStyle: 'preserve-3d', transform: `rotateX(48deg) rotateZ(${-24 + f * 0.12}deg) translateY(${-f * 1.2}px)`}}>
         {cards.map((c, i) => {
           const p = useIn(6 + i * 8, 16);
@@ -105,7 +117,7 @@ const Media: React.FC<MediaScene> = ({src, startFrom = 0, ratio = 16 / 9, title,
   const W = 960, H = Math.round(W / ratio);
   return (
     <AbsoluteFill style={{perspective: 1800, alignItems: 'center'}}>
-      <div style={{position: 'absolute', top: 150, left: 70, right: 70, fontFamily: SANS, fontWeight: 900, fontSize: 84, lineHeight: 1.05, color: C.white, textTransform: 'uppercase', letterSpacing: -3, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
+      <div style={{position: 'absolute', top: 150, left: 70, right: 70, fontFamily: SANS, fontWeight: 900, fontSize: 84, lineHeight: 1.05, color: T.fg, textTransform: 'uppercase', letterSpacing: -3, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
       <div style={{position: 'absolute', top: 560, width: W, height: H, borderRadius: 36, overflow: 'hidden', border: `3px solid ${C.yellow}`,
         boxShadow: `0 60px 120px #000c, 0 0 90px ${C.yellow}44`, transformStyle: 'preserve-3d',
         transform: `translateZ(${(1 - p) * -600}px) rotateY(${(1 - p) * 35 + Math.sin(f / 45) * 6 - 6}deg) rotateX(${8 + Math.cos(f / 55) * 3}deg) scale(${1 + f * 0.0006})`, opacity: p}}>
@@ -121,7 +133,7 @@ const CommentCta: React.FC<Extract<Scene, {type: 'comment'}>> = ({keyword, title
   const p = useIn(0, 12), p2 = useIn(14, 10), f = useCurrentFrame();
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 70px', textAlign: 'center'}}>
-      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 92, color: C.white, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, opacity: p, transform: `translateY(${(1 - p) * 50}px)`}}>{title}</div>
+      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 92, color: T.fg, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, opacity: p, transform: `translateY(${(1 - p) * 50}px)`}}>{title}</div>
       <div style={{marginTop: 60, display: 'flex', alignItems: 'center', gap: 24, background: '#1b1b1b', border: `3px solid ${C.yellow}`, borderRadius: 100, padding: '30px 50px', transform: `scale(${0.6 + 0.4 * p2 + Math.sin(f / 6) * 0.015}) rotate(${(1 - p2) * -8}deg)`, opacity: p2, boxShadow: `0 0 80px ${C.yellow}55`}}>
         <div style={{width: 70, height: 70, borderRadius: 35, background: C.yellow}} />
         <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 60, color: C.white}}>Comment: <span style={{background: C.yellow, color: C.bg, padding: '0 20px', borderRadius: 14}}>{keyword}</span></div>
@@ -136,10 +148,10 @@ const Cta: React.FC<Extract<Scene, {type: 'cta'}>> = ({title, sub, handle}) => {
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 70px', textAlign: 'center'}}>
       <div style={{transform: `scale(${p})`, marginTop: -120, marginBottom: -140}}><Logo3D size={760} /></div>
-      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 96, color: C.white, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, marginTop: 50, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
-      <div style={{fontFamily: SANS, fontSize: 48, color: C.mute, marginTop: 24, opacity: p2}}>{sub}</div>
+      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 96, color: T.fg, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, marginTop: 50, opacity: p2, transform: `translateY(${(1 - p2) * 40}px)`}}>{title}</div>
+      <div style={{fontFamily: SANS, fontSize: 48, color: T.mute, marginTop: 24, opacity: p2}}>{sub}</div>
       <div style={{marginTop: 50, background: C.yellow, color: C.bg, fontFamily: SANS, fontWeight: 900, fontSize: 56, padding: '22px 54px', borderRadius: 100, opacity: p2, transform: `scale(${0.9 + 0.1 * p2})`}}>{handle}</div>
-      <div style={{fontFamily: SERIF, fontWeight: 900, fontSize: 56, color: C.white, letterSpacing: 8, marginTop: 60, opacity: p2}}>GROWWIGO</div>
+      <div style={{fontFamily: SERIF, fontWeight: 900, fontSize: 56, color: T.fg, letterSpacing: 8, marginTop: 60, opacity: p2}}>GROWWIGO</div>
     </AbsoluteFill>
   );
 };
@@ -163,7 +175,7 @@ const Progress: React.FC<{total: number}> = ({total}) => {
 };
 
 const Watermark: React.FC = () => (
-  <Img src={staticFile('brand/logo-white.png')} style={{position: 'absolute', left: 70, bottom: 150, height: 90, opacity: 0.9}} />
+  <Img src={staticFile(T.light ? 'brand/logo-black.png' : 'brand/logo-white.png')} style={{position: 'absolute', left: 70, bottom: 150, height: 90, opacity: 0.9}} />
 );
 
 const Fx: React.FC = () => (
@@ -178,10 +190,11 @@ const PRES = [slide({direction: 'from-right'}), wipe({direction: 'from-bottom'})
 export const Reel: React.FC<ReelProps> = (props) => {
   const total = totalFrames(props);
   const {width, height} = useVideoConfig();
+  Object.assign(T, props.theme === 'light' ? LIGHTT : DARKT);
   return (
     <AbsoluteFill>
-      <Bg />
-      <Floaters w={width} h={height} />
+      {T.light ? <LightBg /> : <Bg />}
+      {!T.light && <Floaters w={width} h={height} />}
       {props.music && <Audio src={staticFile(props.music)} volume={0.12} />}
       <TransitionSeries>
         {props.scenes.flatMap((s, i) => {
@@ -207,7 +220,7 @@ export const Reel: React.FC<ReelProps> = (props) => {
         })}
       </TransitionSeries>
       <Watermark />
-      <Fx />
+      {!T.light && <Fx />}
       <Progress total={total} />
     </AbsoluteFill>
   );

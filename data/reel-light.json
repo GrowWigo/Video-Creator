@@ -1,0 +1,64 @@
+{
+ "topic": "Nano Banana 3 - 3 tricks (listicle + comment-keyword format)",
+ "music": "music/bg.mp3",
+ "scenes": [
+  {
+   "type": "hook",
+   "lines": [
+    "Gemini ki",
+    "3 naayi",
+    "tricks"
+   ],
+   "hl": [
+    1
+   ],
+   "dur": 5.54,
+   "cap": "Nano Banana 3 ki 3 tricks",
+   "voice": "नैनो बनाना थ्री की ये तीन ट्रिक्स, ज़्यादातर लोगों को पता नहीं.",
+   "audio": "voice/s0.mp3"
+  },
+  {
+   "type": "point",
+   "num": 1,
+   "title": "Custom style",
+   "body": "Reference images se apna look save karo.",
+   "dur": 5.97,
+   "cap": "Apna look save karo",
+   "voice": "एक: कस्टम स्टाइल. रेफ़रेंस इमेज से अपना लुक सेव करो.",
+   "audio": "voice/s1.mp3"
+  },
+  {
+   "type": "media",
+   "src": "media/nb3/asset-02.mp4",
+   "startFrom": 12,
+   "ratio": 1.0,
+   "title": "2. Sirf ek object edit",
+   "source": "blog.google",
+   "dur": 5.61,
+   "cap": "Baaki image waisi ki waisi",
+   "voice": "दो: सिर्फ़ एक ऑब्जेक्ट एडिट करो, बाकी इमेज वैसी ही रहेगी.",
+   "audio": "voice/s2.mp3"
+  },
+  {
+   "type": "point",
+   "num": 3,
+   "title": "Transparent background",
+   "body": "Logo aur sticker seedhe use karo.",
+   "dur": 6.47,
+   "cap": "Logo aur sticker ready",
+   "voice": "तीन: ट्रांसपेरेंट बैकग्राउंड. लोगो और स्टिकर सीधे इस्तेमाल करो.",
+   "audio": "voice/s3.mp3"
+  },
+  {
+   "type": "comment",
+   "keyword": "STYLE",
+   "title": "Prompts chahiye?",
+   "handle": "@growwigo",
+   "dur": 5.99,
+   "cap": "Comment karo STYLE",
+   "voice": "प्रॉम्प्ट्स चाहिए? कमेंट करो स्टाइल, और ग्रोविगो को फॉलो करो.",
+   "audio": "voice/s4.mp3"
+  }
+ ],
+ "theme": "light"
+}
