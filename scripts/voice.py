@@ -5,7 +5,7 @@ import asyncio, json, subprocess, sys, pathlib
 import edge_tts
 VOICE = "hi-IN-MadhurNeural"  # female: hi-IN-SwaraNeural
 async def main(p):
-    d = json.load(open(p)); out = pathlib.Path("public/voice"); out.mkdir(parents=True, exist_ok=True)
+    d = json.load(open(p)); stem = pathlib.Path(p).stem; out = pathlib.Path("public/voice") / stem; out.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(d["scenes"]):
         if not s.get("voice"): continue
         f = out / f"s{i}.mp3"
@@ -16,6 +16,6 @@ async def main(p):
                 if a == 4: raise
                 await asyncio.sleep(3 * (a + 1))
         dur = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(f)]))
-        s["audio"] = f"voice/s{i}.mp3"; s["dur"] = round(dur + 0.4, 2)
+        s["audio"] = f"voice/{stem}/s{i}.mp3"; s["dur"] = round(dur + 0.4, 2)
     json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
 asyncio.run(main(sys.argv[1]))

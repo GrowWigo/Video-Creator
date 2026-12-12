@@ -25,6 +25,14 @@ WebSearch (allowed_domains = official site: blog.google, openai.com, anthropic.c
 5. CTA (last 3s): "Follow @growwigo daily AI growth tips ke liye" + comment keyword.
 Tone: Hinglish, "tum", short sentences, koi jargon nahi. Har scene ka `voice` text bolne layak likho.
 
+## Style rotation (MUST - har video alag look)
+Script likhne se pehle: `python3 scripts/next_style.py` -> style milta hai (pichle 2 repeat nahi). `reel.json` mein `"style": "<naam>"` aur `"tag": "<short topic>"` daalo. Theme (yellow/black/white, logo) sab styles mein same; sirf visual grammar badalta hai:
+- `swiss`: full-bleed colour blocks, morphing shapes, halftone dots, marquee band, mono corner labels (Bauhaus motion reel).
+- `spotlight`: black room + light-beam reveal, bold sans + gold italic script word, floating icon chips (luxury editorial).
+- `uistory`: cream grid, STEP badges, marker-highlight headline, animated UI mockups (prompt box, phone with official clip, checklist, comment bubble).
+- `dark3d`: dark + 3D gold floaters/logo. `light`: set `"theme":"light"`, minimal.
+Naya style chahiye to `src/styles/<naam>.tsx` banao (scenes: hook, point, media, cards, comment, cta) aur `STYLES` + `scripts/next_style.py` mein add karo. Render: `scripts/render_all.sh <style...>` (data/reel-<style>.json).
+
 ## Step 3 - Video
 `data/reel.json` banao (scene types: hook (3D logo), point, cards (3D tilt), media (official video in 3D card), cta (3D logo). Transitions (slide/wipe/flip/fade), 3D gold floaters, blur-in text, vignette+grain automatic - dekho `src/Reel.tsx`). Phir:
 ```

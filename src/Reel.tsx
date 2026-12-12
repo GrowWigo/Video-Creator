@@ -9,6 +9,11 @@ import {flip} from '@remotion/transitions/flip';
 import {fade} from '@remotion/transitions/fade';
 import {OffthreadVideo} from 'remotion';
 import {Floaters, Logo3D} from './three';
+import {Ctx} from './styles/kit';
+import {swiss} from './styles/swiss';
+import {spotlight} from './styles/spotlight';
+import {uistory} from './styles/uistory';
+const STYLES: any = {swiss, spotlight, uistory};
 
 export const FPS = 30;
 export type Scene =
@@ -21,7 +26,7 @@ export type Scene =
 export type Cap = {cap?: string};
 export type MediaScene = {type: 'media'; src: string; startFrom?: number; ratio?: number; title: string; source: string; dur: number; audio?: string};
 export const TR = 12;
-export type ReelProps = {theme?: 'dark' | 'light'; topic: string; music?: string; scenes: Scene[]};
+export type ReelProps = {style?: string; tag?: string; theme?: 'dark' | 'light'; topic: string; music?: string; scenes: Scene[]};
 export const totalFrames = (p: ReelProps) => Math.round(p.scenes.reduce((a, s) => a + s.dur, 0) * FPS) - (p.scenes.length - 1) * TR;
 
 const useIn = (delay = 0, damping = 14) => {
@@ -163,7 +168,7 @@ const Caption: React.FC<{text: string; dur: number}> = ({text, dur}) => {
   return (
     <div style={{position: 'absolute', left: 60, right: 60, bottom: 290, textAlign: 'center', fontFamily: SANS, fontWeight: 900, fontSize: 60, lineHeight: 1.25}}>
       {w.map((x, i) => (
-        <span key={i} style={{display: 'inline-block', margin: '0 8px', padding: '2px 12px', borderRadius: 12, color: i === idx ? C.bg : C.white, background: i === idx ? C.yellow : '#000000AA'}}>{x}</span>
+        <span key={i} style={{display: 'inline-block', margin: '0 8px', padding: '2px 12px', borderRadius: 12, color: i === idx ? C.bg : C.white, background: i === idx ? C.yellow : '#0B0B0B', border: '2px solid #ffffff33'}}>{x}</span>
       ))}
     </div>
   );
@@ -190,11 +195,15 @@ const PRES = [slide({direction: 'from-right'}), wipe({direction: 'from-bottom'})
 export const Reel: React.FC<ReelProps> = (props) => {
   const total = totalFrames(props);
   const {width, height} = useVideoConfig();
+  const ST = STYLES[props.style || ''];
+  const P = props.style === 'spotlight' ? [fade()] : props.style === 'swiss' ? [wipe({direction: 'from-left'}), slide({direction: 'from-bottom'}), wipe({direction: 'from-right'})] : PRES;
+  const tag = props.tag || props.topic.split(' (')[0].split(' - ')[0];
   Object.assign(T, props.theme === 'light' ? LIGHTT : DARKT);
   return (
     <AbsoluteFill>
-      {T.light ? <LightBg /> : <Bg />}
-      {!T.light && <Floaters w={width} h={height} />}
+      {!ST && (T.light ? <LightBg /> : <Bg />)}
+      {ST && <ST.Bg />}
+      {!ST && !T.light && <Floaters w={width} h={height} />}
       {props.music && <Audio src={staticFile(props.music)} volume={0.12} />}
       <TransitionSeries>
         {props.scenes.flatMap((s, i) => {
@@ -202,25 +211,28 @@ export const Reel: React.FC<ReelProps> = (props) => {
           const cap = (s as any).cap as string | undefined;
           const el = (
             <TransitionSeries.Sequence key={'s' + i} durationInFrames={d}>
+              <Ctx.Provider value={{i: i + 1, n: props.scenes.length, tag}}>
               <AbsoluteFill>
-                {cap && <Caption text={cap} dur={d} />}
                 {s.audio && <Audio src={staticFile(s.audio)} />}
-                {s.type === 'hook' && <Hook {...s} />}
-                {s.type === 'point' && <Point {...s} />}
-                {s.type === 'cards' && <Cards {...s} />}
-                {s.type === 'media' && <Media {...s} />}
-                {s.type === 'cta' && <Cta {...s} />}
-                {s.type === 'comment' && <CommentCta {...s} />}
+                {ST && (() => { const Comp = ST.scenes[s.type === 'cta' && false ? 'cta' : s.type] as any; return <Comp {...s} />; })()}
+                {!ST && s.type === 'hook' && <Hook {...s} />}
+                {!ST && s.type === 'point' && <Point {...s} />}
+                {!ST && s.type === 'cards' && <Cards {...s} />}
+                {!ST && s.type === 'media' && <Media {...s} />}
+                {!ST && s.type === 'cta' && <Cta {...s} />}
+                {!ST && s.type === 'comment' && <CommentCta {...s} />}
+                {cap && <Caption text={cap} dur={d} />}
               </AbsoluteFill>
+              </Ctx.Provider>
             </TransitionSeries.Sequence>
           );
           return i < props.scenes.length - 1
-            ? [el, <TransitionSeries.Transition key={'t' + i} presentation={PRES[i % PRES.length]} timing={linearTiming({durationInFrames: TR})} />]
+            ? [el, <TransitionSeries.Transition key={'t' + i} presentation={P[i % P.length]} timing={linearTiming({durationInFrames: TR})} />]
             : [el];
         })}
       </TransitionSeries>
-      <Watermark />
-      {!T.light && <Fx />}
+      {!ST && <Watermark />}
+      {!ST && !T.light && <Fx />}
       <Progress total={total} />
     </AbsoluteFill>
   );
