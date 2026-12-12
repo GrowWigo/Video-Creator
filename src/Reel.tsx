@@ -15,6 +15,7 @@ export type Scene =
   | {type: 'point'; num: number; title: string; body: string; dur: number; audio?: string}
   | {type: 'cards'; title: string; cards: string[]; dur: number; audio?: string}
   | MediaScene
+  | {type: 'comment'; keyword: string; title: string; handle: string; dur: number; audio?: string}
   | {type: 'cta'; title: string; sub: string; handle: string; dur: number; audio?: string};
 export type Cap = {cap?: string};
 export type MediaScene = {type: 'media'; src: string; startFrom?: number; ratio?: number; title: string; source: string; dur: number; audio?: string};
@@ -116,6 +117,20 @@ const Media: React.FC<MediaScene> = ({src, startFrom = 0, ratio = 16 / 9, title,
   );
 };
 
+const CommentCta: React.FC<Extract<Scene, {type: 'comment'}>> = ({keyword, title, handle}) => {
+  const p = useIn(0, 12), p2 = useIn(14, 10), f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 70px', textAlign: 'center'}}>
+      <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 92, color: C.white, textTransform: 'uppercase', letterSpacing: -3, lineHeight: 1.05, opacity: p, transform: `translateY(${(1 - p) * 50}px)`}}>{title}</div>
+      <div style={{marginTop: 60, display: 'flex', alignItems: 'center', gap: 24, background: '#1b1b1b', border: `3px solid ${C.yellow}`, borderRadius: 100, padding: '30px 50px', transform: `scale(${0.6 + 0.4 * p2 + Math.sin(f / 6) * 0.015}) rotate(${(1 - p2) * -8}deg)`, opacity: p2, boxShadow: `0 0 80px ${C.yellow}55`}}>
+        <div style={{width: 70, height: 70, borderRadius: 35, background: C.yellow}} />
+        <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 60, color: C.white}}>Comment: <span style={{background: C.yellow, color: C.bg, padding: '0 20px', borderRadius: 14}}>{keyword}</span></div>
+      </div>
+      <div style={{marginTop: 70, fontFamily: SANS, fontWeight: 900, fontSize: 52, color: C.bg, background: C.yellow, padding: '20px 54px', borderRadius: 100, opacity: p2}}>Follow {handle}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Cta: React.FC<Extract<Scene, {type: 'cta'}>> = ({title, sub, handle}) => {
   const p = useIn(0), p2 = useIn(12), f = useCurrentFrame();
   return (
@@ -182,6 +197,7 @@ export const Reel: React.FC<ReelProps> = (props) => {
                 {s.type === 'cards' && <Cards {...s} />}
                 {s.type === 'media' && <Media {...s} />}
                 {s.type === 'cta' && <Cta {...s} />}
+                {s.type === 'comment' && <CommentCta {...s} />}
               </AbsoluteFill>
             </TransitionSeries.Sequence>
           );
