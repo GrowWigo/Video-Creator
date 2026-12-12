@@ -1,0 +1,34 @@
+---
+name: growwigo-reel
+description: Growwigo ke liye daily Instagram reel banata hai - trending AI/marketing topic research, Hinglish script, kinetic-text motion video (Remotion) aur MP4 output. Use jab user "reel banao", "daily content", "trending topic research" ya "/growwigo-reel" bole.
+---
+# Growwigo Reel Agent (Hinglish, tokens kam use karo)
+
+Brand: dark #0A0A0A + yellow #FFD500, logo `public/brand/`. Audience default: Indian SMB owners, marketers, freelancers jo AI se grow karna chahte hain. Output `out/YYYY-MM-DD/`.
+
+## Step 1 - Research (WebSearch, standard mode)
+- Pichle 7 din ka trending: naye AI launches (Claude, Gemini, GPT, Veo, Sora...), free tools, AI marketing/ads/automation news. Sources: X, Reddit (r/artificial, r/marketing, r/ClaudeAI), HackerNews, YouTube trending, Product Hunt.
+- Competitors ka pattern dekho (public posts/reels): professorglitch.automation, munnasamjhao, gaurav.shares, aiwithankit, myselfrachit, beyondtahir, ai_ankitarora. Note karo: kaunse topics/hooks repeat ho rahe hain.
+- 5 topics ko score do (1-5): trending-ness, Growwigo relevance, competitor gap, visual banne layak. Top 1 choose karo. `out/DATE/research.md` mein table + reason likho (short).
+
+## Step 2 - Script (`out/DATE/script.md`)
+25-40 sec, 4-6 scenes. Structure:
+1. HOOK (0-3s): pattern interrupt / number / "free" / "ab ye band" - viewer ki problem ya FOMO. Max 8 words.
+2. CONTEXT (3-8s): kya hua + viewer ke liye kyun matter karta hai ("tumhare ads / leads / time pe asar").
+3. VALUE (8-25s): 2-3 points, har ek relatable Indian business example ke saath, 1 line each.
+4. PAYOFF: ek actionable step jo viewer aaj kar sake.
+5. CTA (last 3s): "Follow @growwigo daily AI growth tips ke liye" + comment keyword.
+Tone: Hinglish, "tum", short sentences, koi jargon nahi. Har scene ka `voice` text bolne layak likho.
+
+## Step 3 - Video
+`data/reel.json` banao (scene types: hook, point, cards, cta - dekho `src/Reel.tsx`). Phir:
+```
+python scripts/voice.py data/reel.json   # voiceover + auto durations (edge-tts)
+npm run render                            # -> out/reel.mp4
+```
+Render ke baad 3-4 frames ffmpeg se nikaal ke check karo (text cut/overflow). File ko `out/DATE/reel.mp4` mein rename karo.
+Captions: scene text khud on-screen hota hai (kinetic). Music: `music` field mein `public/music/x.mp3` path do (royalty-free).
+
+## Rules
+- Fake stats/claims mat likho; sources research.md mein do.
+- Har video ke baad 3 caption + 5 hashtag options do.
