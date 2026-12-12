@@ -3,9 +3,9 @@
   "voice": "hi-IN-SwaraNeural",
   "limits": { "longMinSec": 60, "longMaxSec": 299, "shortMinSec": 40, "shortMaxSec": 50, "shortsMin": 3, "shortsMax": 8 },
   "characters": {
-    "chintu": { "name": "Chintu", "emoji": "🐻", "color": "#ff9f43", "about": "Pyaara, thoda shararati teddy bear" },
-    "bunny":  { "name": "Bunny",  "emoji": "🐰", "color": "#ff6b9d", "about": "Samajhdaar, mazedaar khargosh dost" },
-    "baby":   { "name": "Munni",  "emoji": "👶", "color": "#54a0ff", "about": "Chhoti bachchi, hamesha hasti rehti hai" }
+    "chintu": { "name": "चिंटू", "emoji": "🐻", "color": "#ff9f43", "about": "Pyaara, thoda shararati teddy bear" },
+    "bunny":  { "name": "बनी",  "emoji": "🐰", "color": "#ff6b9d", "about": "Samajhdaar, mazedaar khargosh dost" },
+    "baby":   { "name": "मुन्नी",  "emoji": "👶", "color": "#54a0ff", "about": "Chhoti bachchi, hamesha hasti rehti hai" }
   },
   "catchphrase": "Chalo chalo, shuru karte hain!"
 }

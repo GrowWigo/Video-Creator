@@ -1,0 +1,626 @@
+{
+ "title": "चिंटू का खोया गुब्बारा",
+ "slug": "balloon",
+ "lesson": "मिलकर काम करना",
+ "scenes": [
+  {
+   "id": "s01",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "sad"
+    }
+   ],
+   "narration": "चिंटू का लाल गुब्बारा कहाँ गया? अरे नहीं! गायब हो गया!",
+   "caption": "गुब्बारा कहाँ गया?",
+   "sfx": "boing",
+   "duration": 6.02,
+   "items": [
+    {
+     "e": "🎈",
+     "x": 0.62,
+     "mode": "float",
+     "sc": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "sad"
+    },
+    {
+     "id": "bunny",
+     "act": "hop"
+    }
+   ],
+   "narration": "बनी दौड़कर आई। चिंटू, रोना नहीं! चलो चलो, मिलकर ढूँढते हैं!",
+   "caption": "चलो चलो, ढूँढें!",
+   "sfx": "pop",
+   "duration": 7.13,
+   "items": []
+  },
+  {
+   "id": "s03",
+   "bg": "garden",
+   "chars": [
+    "chintu",
+    {
+     "id": "bunny",
+     "act": "cheer"
+    }
+   ],
+   "narration": "और सुनो बच्चों, कहानी के आखिर में एक बड़ा सरप्राइज़ है! रुकना ज़रूर!",
+   "caption": "आखिर में सरप्राइज़!",
+   "sfx": "tada",
+   "duration": 7.2,
+   "items": [
+    {
+     "e": "🎁",
+     "x": 0.5,
+     "mode": "drop",
+     "sc": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "bg": "park",
+   "chars": [
+    "chintu",
+    "bunny"
+   ],
+   "narration": "पहले वो झूले के पास गए। बच्चों, बताओ, गुब्बारा झूले पर है?",
+   "caption": "झूले पर है?",
+   "sfx": "pop",
+   "duration": 6.7,
+   "items": [
+    {
+     "e": "🎠",
+     "x": 0.8,
+     "sc": 1.8
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "bg": "park",
+   "chars": [
+    "chintu",
+    "bunny"
+   ],
+   "narration": "नहीं! वहाँ तो सिर्फ़ एक पुराना खिलौना भालू मिला। धप्प! वो गिर गया!",
+   "caption": "ये तो भालू है!",
+   "sfx": "boing",
+   "duration": 7.03,
+   "items": [
+    {
+     "e": "🧸",
+     "x": 0.55,
+     "mode": "drop",
+     "sc": 0.7
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "bg": "park",
+   "chars": [
+    "chintu",
+    "bunny",
+    {
+     "id": "baby",
+     "act": "hop"
+    }
+   ],
+   "narration": "तभी मुन्नी हँसती हुई आई। मुन्नी बोली, हीही हीही, मैंने गुब्बारा देखा!",
+   "caption": "मुन्नी ने देखा!",
+   "sfx": "tada",
+   "duration": 7.08,
+   "items": []
+  },
+  {
+   "id": "s07",
+   "bg": "park",
+   "chars": [
+    "baby",
+    "chintu"
+   ],
+   "narration": "चिंटू ने पूछा, कहाँ मुन्नी? मुन्नी ने उँगली से ऊपर की तरफ़ इशारा किया।",
+   "caption": "कहाँ है?",
+   "sfx": "pop",
+   "duration": 7.06,
+   "items": [
+    {
+     "e": "👆",
+     "x": 0.5,
+     "mode": "high",
+     "sc": 0.6,
+     "y": 1.3
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "bg": "garden",
+   "chars": [
+    "chintu",
+    "bunny",
+    "baby"
+   ],
+   "narration": "वहाँ ऊँचे पेड़ की चोटी पर लाल गुब्बारा अटका हुआ था! अरे वाह!",
+   "caption": "पेड़ पर गुब्बारा!",
+   "sfx": "tada",
+   "duration": 6.17,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "climb"
+    },
+    "bunny"
+   ],
+   "narration": "चिंटू पेड़ पर चढ़ने लगा। ऊपर ऊपर ऊपर! लेकिन फिसल गया! धड़ाम!",
+   "caption": "धड़ाम!",
+   "sfx": "boing",
+   "duration": 7.2,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "bg": "garden",
+   "chars": [
+    "bunny",
+    "baby"
+   ],
+   "narration": "बनी बोली, चिंटू, चलो चलो, कोई और तरीका सोचते हैं! बच्चों, तुम बताओ, क्या करें?",
+   "caption": "अब क्या करें?",
+   "sfx": "pop",
+   "duration": 9.41,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    },
+    {
+     "e": "💡",
+     "x": 0.3,
+     "mode": "high",
+     "sc": 0.6,
+     "y": 1.25
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "jump"
+    },
+    "chintu"
+   ],
+   "narration": "बनी ने कहा, मैं कूदकर पकडूँगी! वो ज़ोर से उछली। एक, दो, तीन, उछल!",
+   "caption": "उछलो बनी!",
+   "sfx": "boing",
+   "duration": 8.26,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "jump"
+    },
+    "chintu"
+   ],
+   "narration": "लेकिन पेड़ बहुत ऊँचा था। बनी का हाथ गुब्बारे तक नहीं पहुँचा। उफ़्फ़!",
+   "caption": "बहुत ऊँचा!",
+   "sfx": "boing",
+   "duration": 7.13,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "sad"
+    },
+    "baby"
+   ],
+   "narration": "अब चिंटू उदास हो गया। उसकी आँखों में आँसू आ गए। मुन्नी ने उसका हाथ पकड़ा।",
+   "caption": "चिंटू उदास है",
+   "sfx": "none",
+   "duration": 7.73,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "bg": "garden",
+   "chars": [
+    "bunny",
+    "chintu",
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "narration": "मुन्नी बोली, एक साथ मिलकर करते हैं! हम सब मिलकर करेंगे, मिलकर!",
+   "caption": "मिलकर करेंगे!",
+   "sfx": "tada",
+   "duration": 7.01,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "idle",
+     "lvl": 0,
+     "x": 0.3
+    },
+    {
+     "id": "chintu",
+     "act": "idle",
+     "lvl": 1,
+     "x": 0.3
+    },
+    {
+     "id": "baby",
+     "act": "idle",
+     "lvl": 2,
+     "x": 0.3
+    }
+   ],
+   "narration": "पहले बनी ज़मीन पर खड़ी हुई। फिर चिंटू उसके कंधे पर चढ़ा। फिर मुन्नी चिंटू के ऊपर!",
+   "caption": "एक के ऊपर एक!",
+   "sfx": "pop",
+   "duration": 8.28,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "wobble",
+     "lvl": 0,
+     "x": 0.3
+    },
+    {
+     "id": "chintu",
+     "act": "wobble",
+     "lvl": 1,
+     "x": 0.3
+    },
+    {
+     "id": "baby",
+     "act": "wobble",
+     "lvl": 2,
+     "x": 0.3
+    }
+   ],
+   "narration": "तीनों हिल रहे थे, डगमग डगमग डगमग! बच्चों, साँस रोको! गिर जाएँगे क्या?",
+   "caption": "डगमग डगमग!",
+   "sfx": "boing",
+   "duration": 7.85,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.74,
+     "mode": "stuck",
+     "sc": 0.55
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "idle",
+     "lvl": 0,
+     "x": 0.3
+    },
+    {
+     "id": "chintu",
+     "act": "idle",
+     "lvl": 1,
+     "x": 0.3
+    },
+    {
+     "id": "baby",
+     "act": "cheer",
+     "lvl": 2,
+     "x": 0.3
+    }
+   ],
+   "narration": "मुन्नी ने हाथ बढ़ाया, थोड़ा और, थोड़ा और, और, पकड़ लिया गुब्बारा! हुर्रे!",
+   "caption": "पकड़ लिया! हुर्रे!",
+   "sfx": "tada",
+   "duration": 8.11,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    },
+    {
+     "e": "🎈",
+     "x": 0.4,
+     "mode": "held",
+     "on": "baby",
+     "sc": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "bg": "garden",
+   "chars": [
+    {
+     "id": "bunny",
+     "act": "tumble",
+     "lvl": 0,
+     "x": 0.3
+    },
+    {
+     "id": "chintu",
+     "act": "tumble",
+     "lvl": 1,
+     "x": 0.3
+    },
+    {
+     "id": "baby",
+     "act": "tumble",
+     "lvl": 2,
+     "x": 0.3
+    }
+   ],
+   "narration": "लेकिन ये क्या? धम्म! तीनों नीचे गिर गए, घास पर। और सब हँस पड़े, हा हा हा!",
+   "caption": "हा हा हा!",
+   "sfx": "boing",
+   "duration": 8.5,
+   "items": [
+    {
+     "e": "🌳",
+     "x": 0.74,
+     "sc": 2.3,
+     "mode": "ground"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "bg": "garden",
+   "chars": [
+    "chintu",
+    {
+     "id": "baby",
+     "act": "hop"
+    }
+   ],
+   "narration": "चिंटू ने गुब्बारा लिया, फिर मुन्नी को दे दिया। बोला, चलो, हम सब बारी बारी से खेलेंगे!",
+   "caption": "सब मिलकर खेलेंगे",
+   "sfx": "pop",
+   "duration": 8.52,
+   "items": [
+    {
+     "e": "🎈",
+     "x": 0.5,
+     "mode": "held",
+     "on": "baby",
+     "sc": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "bg": "park",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "narration": "अब बड़ा सरप्राइज़! दोस्तों ने मिलकर तीन रंग के गुब्बारे और उड़ा दिए। लाल, पीला, नीला!",
+   "caption": "लाल, पीला, नीला!",
+   "sfx": "tada",
+   "duration": 8.74,
+   "items": [
+    {
+     "e": "🎈",
+     "x": 0.3,
+     "mode": "float",
+     "sc": 0.8,
+     "d": 0.3
+    },
+    {
+     "e": "🎈",
+     "x": 0.5,
+     "mode": "float",
+     "sc": 0.8,
+     "d": 0.8
+    },
+    {
+     "e": "🎈",
+     "x": 0.7,
+     "mode": "float",
+     "sc": 0.8,
+     "d": 1.3
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "bg": "park",
+   "chars": [
+    {
+     "id": "chintu",
+     "act": "cheer"
+    },
+    {
+     "id": "bunny",
+     "act": "cheer"
+    },
+    {
+     "id": "baby",
+     "act": "cheer"
+    }
+   ],
+   "narration": "सबने कहा, मिलकर खेलने में सबसे ज़्यादा मज़ा आता है! चलो चलो, फिर मिलेंगे! बाय बाय!",
+   "caption": "बाय बाय बच्चों!",
+   "sfx": "tada",
+   "duration": 8.9,
+   "items": []
+  }
+ ],
+ "shorts": [
+  {
+   "name": "m1",
+   "from": "s01",
+   "to": "s06"
+  },
+  {
+   "name": "m2",
+   "from": "s07",
+   "to": "s12"
+  },
+  {
+   "name": "m3",
+   "from": "s13",
+   "to": "s18"
+  }
+ ]
+}
